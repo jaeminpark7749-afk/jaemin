@@ -178,7 +178,7 @@
       '      <div class="modal-form-group"><label>은행명 <span class="req">•</span></label><select id="join-bank" name="bank"><option value="">-선택-</option><option>국민은행</option><option>신한은행</option><option>우리은행</option><option>하나은행</option><option>기업은행</option><option>농협은행</option><option>카카오뱅크</option><option>토스뱅크</option><option>케이뱅크</option><option>새마을금고</option><option>수협은행</option><option>부산은행</option><option>대구은행</option><option>경남은행</option><option>광주은행</option><option>전북은행</option><option>제주은행</option><option>우체국</option></select></div>' +
       '      <div class="modal-form-group"><label>계좌번호 <span class="req">•</span></label><input type="text" id="join-account" name="account" placeholder="계좌번호"></div>' +
       '      <div class="modal-form-group"><label>예금주 <span class="req">•</span></label><input type="text" id="join-owner" name="owner" placeholder="예금주"></div>' +
-      '      <div class="modal-form-group"><label>지점 코드</label><input type="text" id="join-code" name="code" placeholder="지점 코드" value="good"></div>' +
+      '      <div class="modal-form-group"><label>지점 코드</label><input type="text" id="join-code" name="code" placeholder="지점 코드"></div>' +
       '      <div id="join-msg" class="modal-msg"></div>' +
       '      <button class="modal-submit-btn" type="submit">가입하기</button>' +
       '    </form>' +
@@ -186,27 +186,43 @@
       '</div>';
   }
 
-  function bindForms() {
+function bindForms() {
     /* ── 로그인 폼 ── */
     var loginForm = document.getElementById('login-form');
     if (loginForm) {
       loginForm.addEventListener('submit', function(e) {
         e.preventDefault();
-        var loginId   = (document.getElementById('login-id').value || '').trim();
-        var password  = document.getElementById('login-pw').value || '';
+        var loginId = (document.getElementById('login-id').value || '').trim();
+        var password = document.getElementById('login-pw').value || '';
         var keepLogin = document.getElementById('login-keep').checked;
-        var msgEl     = document.getElementById('login-msg');
-        function setMsg(txt, type) { if(msgEl){ msgEl.textContent=txt; msgEl.className='modal-msg '+type; } }
-        if (!loginId || !password) { setMsg('아이디와 비밀번호를 입력해 주세요.', 'error'); return; }
+        var msgEl = document.getElementById('login-msg');
+
+        function setMsg(txt, type) { 
+          if(msgEl){ 
+            msgEl.textContent = txt; 
+            msgEl.className = 'modal-msg ' + type; 
+          } 
+        }
+
+        if (!loginId || !password) { 
+          setMsg('아이디와 비밀번호를 입력해 주세요.', 'error'); 
+          return; 
+        }
+
         var btn = loginForm.querySelector('.modal-submit-btn');
         if (btn) btn.disabled = true;
+
         fetch('/api/auth/login', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           credentials: 'include',
           body: JSON.stringify({ loginId: loginId, password: password, keepLogin: keepLogin })
         })
-        .then(function(r) { return r.json().then(function(d){ return { ok: r.ok, data: d }; }); })
+        .then(function(r) { 
+          return r.json().then(function(d){ 
+            return { ok: r.ok, data: d }; 
+          }); 
+        })
         .then(function(res) {
           if (res.ok) {
             setMsg('로그인 완료!', 'ok');
@@ -216,7 +232,10 @@
             if (btn) btn.disabled = false;
           }
         })
-        .catch(function(){ setMsg('네트워크 오류가 발생했습니다.', 'error'); if(btn) btn.disabled=false; });
+        .catch(function(){ 
+          setMsg('네트워크 오류가 발생했습니다.', 'error'); 
+          if(btn) btn.disabled = false; 
+        });
       });
     }
 
@@ -225,48 +244,72 @@
     if (joinForm) {
       joinForm.addEventListener('submit', function(e) {
         e.preventDefault();
-        var v = function(id){ return ((document.getElementById(id)||{}).value||''); };
-        var loginId         = v('join-id').trim();
+
+        var v = function(id){ return ((document.getElementById(id)||{}).value||'').trim(); };
+
+        var loginId         = v('join-id');
         var password        = v('join-pw');
         var passwordConfirm = v('join-pw2');
-        var name            = v('join-nick').trim();
-        var email           = v('join-email').trim();
-        var phone           = v('join-phone').trim();
+        var name            = v('join-nick');
+        var email           = v('join-email');
+        var phone           = v('join-phone');
         var birthDate       = v('join-birth');
         var bankName        = v('join-bank');
-        var accountNumber   = v('join-account').trim();
-        var accountHolder   = v('join-owner').trim();
-        var referrer        = v('join-code').trim() || 'good';
-        var msgEl           = document.getElementById('join-msg');
-        function setMsg(txt, type) { if(msgEl){ msgEl.textContent=txt; msgEl.className='modal-msg '+type; } }
-        if (!loginId || !password || !name || !phone || !birthDate || !bankName || !accountNumber || !accountHolder) {
-          setMsg('필수 항목을 모두 입력해 주세요.', 'error'); return;
+        var accountNumber   = v('join-account');
+        var accountHolder   = v('join-owner');
+        var referrer        = v('join-code');
+
+        var msgEl = document.getElementById('join-msg');
+        function setMsg(txt, type) {
+          if (msgEl) {
+            msgEl.textContent = txt;
+            msgEl.className = 'modal-msg ' + type;
+          }
         }
-        if (password !== passwordConfirm) { setMsg('비밀번호 확인이 일치하지 않습니다.', 'error'); return; }
+
+        if (!loginId || !password || !name || !phone || !birthDate || !bankName || !accountNumber || !accountHolder) {
+          setMsg('필수 항목을 모두 입력해 주세요.', 'error');
+          return;
+        }
+        if (password !== passwordConfirm) {
+          setMsg('비밀번호 확인이 일치하지 않습니다.', 'error');
+          return;
+        }
+
         var btn = joinForm.querySelector('.modal-submit-btn');
         if (btn) btn.disabled = true;
+
         fetch('/api/auth/register', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           credentials: 'include',
           body: JSON.stringify({
-            loginId: loginId, password: password, passwordConfirm: passwordConfirm,
-            name: name, email: email, phone: phone, birthDate: birthDate,
-            bankName: bankName, accountNumber: accountNumber, accountHolder: accountHolder,
-            referrer: referrer
+            loginId, password, passwordConfirm, name, email, phone, 
+            birthDate, bankName, accountNumber, accountHolder, referrer
           })
         })
-        .then(function(r) { return r.json().then(function(d){ return { ok: r.ok, data: d }; }); })
+        .then(function(r) { 
+          return r.json().then(function(d){ 
+            return { ok: r.ok, data: d }; 
+          }); 
+        })
         .then(function(res) {
-          if (res.ok) {
-            setMsg(res.data.message || '가입 신청이 완료되었습니다.', 'ok');
+          if (res.ok || res.data?.success === true) {
             joinForm.reset();
+            alert('가입 신청이 완료되었습니다. 관리자 승인 후 로그인할 수 있습니다.');
+            
+            setTimeout(function() {
+              if (typeof closeJoin === 'function') closeJoin();
+            }, 700);
           } else {
             setMsg(res.data.message || '가입에 실패했습니다.', 'error');
           }
           if (btn) btn.disabled = false;
         })
-        .catch(function(){ setMsg('네트워크 오류가 발생했습니다.', 'error'); if(btn) btn.disabled=false; });
+        .catch(function(){ 
+          setMsg('네트워크 오류가 발생했습니다.', 'error'); 
+          if(btn) btn.disabled = false; 
+        });
       });
     }
   }
@@ -410,6 +453,28 @@
     });
   }
 
+  function setReferrerCode() {
+    console.log('setReferrerCode called');
+    var refInput = document.getElementById('join-code');
+    console.log('refInput:', refInput);
+    if (!refInput) return;
+    var domain = location.hostname.replace(/^www\./, '');
+    var code = '';
+    switch (domain) {
+      case 'md-galaxytd.com': code = 'good'; break;
+      case 'md-galaxytrade.com': code = 'ddey'; break;
+      case 'kgalaxymd11.com': code = 'kk11'; break;
+      case 'kgalaxymd22.com': code = 'kk22'; break;
+      case 'kgalaxymd33.com': code = 'kk33'; break;
+      case 'kgalaxymd44.com': code = 'kk44'; break;
+      case 'kgalaxymd55.com': code = 'kk55'; break;
+    }
+    if (code) {
+      refInput.value = code;
+      refInput.readOnly = true;
+    }
+  }
+
   function init() {
     var el = document.getElementById('module-header');
     if (!el) return;
@@ -418,9 +483,23 @@
     initHeaderEvents();
     bindForms();
     checkSessionAndUpdateHeader();
+    // 회원가입 모달 열릴 때마다 추천인 코드 세팅
+    document.addEventListener('click', function(e) {
+      if (e.target && (
+        e.target.id === 'header-join-btn' ||
+        e.target.id === 'header-join-btn2' ||
+        e.target.id === 'drawer-join-btn' ||
+        e.target.id === 'login-to-join'
+      )) {
+        setTimeout(setReferrerCode, 100); // 모달 렌더 후 적용
+      }
+    });
+    // 혹시 모달이 이미 열려있으면 적용
+    setTimeout(setReferrerCode, 500);
     window.addEventListener('beforeunload', disconnectUserPresenceSocket);
     window.__MRZ_HEADER_ACTIVE = true;
   }
 
   init();
 })();
+
