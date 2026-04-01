@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>사이트 설정 | MD Galaxy Admin</title>
+  <link rel="stylesheet" href="/md-galaxy.com/backend/admin-style.css">
+  <style>
+    .settings-section { margin-bottom: 32px; }
+    .settings-section + .settings-section { border-top: 1px solid var(--bd); padding-top: 28px; }
+    .field-row { display: grid; grid-template-columns: 200px 1fr; align-items: start; gap: 8px 20px; margin-bottom: 16px; }
+    .field-row label { font-size: 13px; color: var(--muted); padding-top: 9px; }
+    .field-row input[type="text"],
+    .field-row input[type="datetime-local"],
+    .field-row textarea { width: 100%; background: var(--bg-main); border: 1px solid var(--bd); border-radius: 8px; padding: 8px 12px; color: var(--fg); font-size: 14px; }
+    .field-row textarea { min-height: 80px; resize: vertical; }
+    .toggle-row { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+    .toggle-label { font-size: 14px; }
+    .toggle { position: relative; display: inline-block; width: 44px; height: 24px; }
+    .toggle input { opacity: 0; width: 0; height: 0; }
+    .slider { position: absolute; inset: 0; background: var(--bd); border-radius: 999px; cursor: pointer; transition: background 0.2s; }
+    .slider:before { content: ""; position: absolute; width: 18px; height: 18px; left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: transform 0.2s; }
+    .toggle input:checked + .slider { background: #e05252; }
+    .toggle input:checked + .slider:before { transform: translateX(20px); }
+
+    /* domain rules table */
+    .domain-form { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+    .domain-form input { background: var(--bg-main); border: 1px solid var(--bd); border-radius: 8px; padding: 8px 12px; color: var(--fg); font-size: 14px; }
+    .domain-form input[name="domain"]  { flex: 2; min-width: 160px; }
+    .domain-form input[name="code"]    { flex: 1; min-width: 120px; }
+    .domain-form input[name="note"]    { flex: 2; min-width: 160px; }
+    .domain-form button { white-space: nowrap; }
+
+    .warn-badge { display: inline-block; background: rgba(224,82,82,0.15); color: #e05252; border: 1px solid rgba(224,82,82,0.3); border-radius: 6px; padding: 3px 10px; font-size: 12px; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand"><i class="brand-dot"></i>MD Galaxy Admin</div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span class="muted" id="adminName">-</span>
+        <span class="badge" id="adminPathBadge">-</span>
+        <button type="button" class="secondary" id="logoutButton">로그아웃</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="nav-title">admin menu</div>
+        <a id="navDashboard"    class="nav-link" href="dashboard">대시보드 <span>01</span></a>
+        <a id="navDistributors" class="nav-link" href="distributors">총판 관리 <span>02</span></a>
+        <a id="navMembers"      class="nav-link" href="members">회원 관리 <span>03</span></a>
+        <a id="navSettings"     class="nav-link" href="settings">사이트 설정 <span>04</span></a>
+      </aside>
+
+      <main class="content">
+        <div id="messageBox" class="message"></div>
+
+        <!-- ── 긴급 점검 ────────────────────────────────────── -->
+        <section class="panel settings-section">
+          <div class="panel-head">
+            <h2>긴급 점검</h2>
+            <span class="muted">즉시 전체 사이트를 점검 모드로 전환합니다. 어드민 경로는 차단되지 않습니다.</span>
+          </div>
+          <div class="panel-body">
+            <div class="toggle-row">
+              <label class="toggle">
+                <input type="checkbox" id="emergencyToggle">
+                <span class="slider"></span>
+              </label>
+              <span class="toggle-label">긴급 점검 활성화</span>
+              <span class="warn-badge" id="emergencyStatus" style="display:none;">점검 중</span>
+            </div>
+            <div class="field-row">
+              <label for="emergencyTitle">점검 제목</label>
+              <input type="text" id="emergencyTitle" placeholder="긴급 점검 중입니다">
+            </div>
+            <div class="field-row">
+              <label for="emergencyMessage">안내 메시지</label>
+              <textarea id="emergencyMessage" placeholder="점검 관련 안내 메시지를 입력하세요."></textarea>
+            </div>
+            <button type="button" id="saveEmergency">저장</button>
+          </div>
+        </section>
+
+        <!-- ── 정기 점검 ────────────────────────────────────── -->
+        <section class="panel settings-section">
+          <div class="panel-head">
+            <h2>정기 점검</h2>
+            <span class="muted">설정한 시간대에 자동으로 점검 페이지를 표시합니다.</span>
+          </div>
+          <div class="panel-body">
+            <div class="field-row">
+              <label for="schedStart">점검 시작 시각</label>
+              <input type="datetime-local" id="schedStart">
+            </div>
+            <div class="field-row">
+              <label for="schedEnd">점검 종료 시각</label>
+              <input type="datetime-local" id="schedEnd">
+            </div>
+            <div class="field-row">
+              <label for="schedTitle">점검 제목</label>
+              <input type="text" id="schedTitle" placeholder="정기 점검 중입니다">
+            </div>
+            <div class="field-row">
+              <label for="schedMessage">안내 메시지</label>
+              <textarea id="schedMessage" placeholder="점검 관련 안내 메시지를 입력하세요."></textarea>
+            </div>
+            <button type="button" id="saveScheduled">저장</button>
+            <button type="button" class="secondary" id="clearScheduled" style="margin-left:8px;">일정 초기화</button>
+          </div>
+        </section>
+
+        <!-- ── 도메인 규칙 ───────────────────────────────────── -->
+        <section class="panel">
+          <div class="panel-head">
+            <h2>도메인 추천코드 규칙</h2>
+            <span class="muted">특정 도메인 유입 사용자에게 추천코드를 강제 지정합니다. 사용자가 변경할 수 없습니다.</span>
+          </div>
+          <div class="panel-body">
+            <form class="domain-form" id="domainForm" autocomplete="off">
+              <input type="text" name="domain"  placeholder="도메인 (예: example.com)" required>
+              <input type="text" name="code"    placeholder="추천코드" required>
+              <input type="text" name="note"    placeholder="메모 (선택)">
+              <button type="submit">추가 / 수정</button>
+            </form>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>도메인</th>
+                    <th>추천코드</th>
+                    <th>메모</th>
+                    <th>등록일</th>
+                    <th>삭제</th>
+                  </tr>
+                </thead>
+                <tbody id="domainRulesBody">
+                  <tr><td colspan="6" class="empty">로딩 중...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="/md-galaxy.com/backend/admin-app.js"></script>
+  <script>
+    (async function () {
+      const App = window.AdminApp;
+
+      try {
+        await App.refreshSession();
+      } catch (_) {
+        window.location.href = window.location.pathname.replace(/\/[^/]+$/, "");
+        return;
+      }
+
+      const basePath = window.location.pathname.replace(/\/settings$/, "").replace(/\/$/, "");
+      App.wireCommon(basePath, "settings");
+      App.ensureAdminAlertBridge();
+
+      // ── 설정 로드 ──────────────────────────────────────────
+      async function loadSettings() {
+        try {
+          const data = await App.request("/api/admin/settings");
+          const s = data.settings || {};
+
+          const emTog = document.getElementById("emergencyToggle");
+          emTog.checked = s.maintenance_emergency === "1";
+          document.getElementById("emergencyStatus").style.display = emTog.checked ? "" : "none";
+          document.getElementById("emergencyTitle").value   = s.maintenance_emergency_title   || "";
+          document.getElementById("emergencyMessage").value = s.maintenance_emergency_message || "";
+
+          if (s.maintenance_scheduled_start) {
+            document.getElementById("schedStart").value = toDatetimeLocal(s.maintenance_scheduled_start);
+          }
+          if (s.maintenance_scheduled_end) {
+            document.getElementById("schedEnd").value = toDatetimeLocal(s.maintenance_scheduled_end);
+          }
+          document.getElementById("schedTitle").value   = s.maintenance_scheduled_title   || "";
+          document.getElementById("schedMessage").value = s.maintenance_scheduled_message || "";
+        } catch (e) {
+          App.setMessage(e.message, "error");
+        }
+      }
+
+      function toDatetimeLocal(iso) {
+        if (!iso) return "";
+        const d = new Date(iso);
+        const pad = (n) => String(n).padStart(2, "0");
+        return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) +
+               "T" + pad(d.getHours()) + ":" + pad(d.getMinutes());
+      }
+
+      // ── 긴급 점검 저장 ───────────────────────────────────────
+      document.getElementById("emergencyToggle").addEventListener("change", function () {
+        document.getElementById("emergencyStatus").style.display = this.checked ? "" : "none";
+      });
+
+      document.getElementById("saveEmergency").addEventListener("click", async function () {
+        try {
+          const body = {
+            maintenance_emergency:         document.getElementById("emergencyToggle").checked ? "1" : "0",
+            maintenance_emergency_title:   document.getElementById("emergencyTitle").value.trim(),
+            maintenance_emergency_message: document.getElementById("emergencyMessage").value.trim()
+          };
+          await App.request("/api/admin/settings", { method: "POST", body: JSON.stringify(body) });
+          App.setMessage("긴급 점검 설정이 저장되었습니다.", "success");
+        } catch (e) {
+          App.setMessage(e.message, "error");
+        }
+      });
+
+      // ── 정기 점검 저장 ───────────────────────────────────────
+      document.getElementById("saveScheduled").addEventListener("click", async function () {
+        try {
+          const start = document.getElementById("schedStart").value;
+          const end   = document.getElementById("schedEnd").value;
+          if (start && end && start >= end) {
+            App.setMessage("종료 시각이 시작 시각보다 늦어야 합니다.", "error");
+            return;
+          }
+          const body = {
+            maintenance_scheduled_start:   start ? new Date(start).toISOString() : "",
+            maintenance_scheduled_end:     end   ? new Date(end).toISOString()   : "",
+            maintenance_scheduled_title:   document.getElementById("schedTitle").value.trim(),
+            maintenance_scheduled_message: document.getElementById("schedMessage").value.trim()
+          };
+          await App.request("/api/admin/settings", { method: "POST", body: JSON.stringify(body) });
+          App.setMessage("정기 점검 설정이 저장되었습니다.", "success");
+        } catch (e) {
+          App.setMessage(e.message, "error");
+        }
+      });
+
+      document.getElementById("clearScheduled").addEventListener("click", async function () {
+        if (!confirm("정기 점검 일정을 초기화하시겠습니까?")) return;
+        try {
+          await App.request("/api/admin/settings", {
+            method: "POST",
+            body: JSON.stringify({ maintenance_scheduled_start: "", maintenance_scheduled_end: "" })
+          });
+          document.getElementById("schedStart").value = "";
+          document.getElementById("schedEnd").value   = "";
+          App.setMessage("정기 점검 일정이 초기화되었습니다.", "success");
+        } catch (e) {
+          App.setMessage(e.message, "error");
+        }
+      });
+
+      // ── 도메인 규칙 ─────────────────────────────────────────
+      async function loadDomainRules() {
+        try {
+          const data = await App.request("/api/admin/domain-rules");
+          renderDomainRules(data.rules || []);
+        } catch (e) {
+          App.setMessage(e.message, "error");
+        }
+      }
+
+      function renderDomainRules(rules) {
+        const tbody = document.getElementById("domainRulesBody");
+        if (!rules.length) {
+          tbody.innerHTML = '<tr><td colspan="6" class="empty">등록된 규칙이 없습니다.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = rules.map(function (r, idx) {
+          const date = r.created_at ? String(r.created_at).slice(0, 10) : "-";
+          return '<tr>' +
+            '<td>' + App.escapeHtml(idx + 1) + '</td>' +
+            '<td><code style="font-size:13px">' + App.escapeHtml(r.domain) + '</code></td>' +
+            '<td><strong>' + App.escapeHtml(r.referral_code) + '</strong></td>' +
+            '<td>' + App.escapeHtml(r.note || "-") + '</td>' +
+            '<td>' + date + '</td>' +
+            '<td><button type="button" class="secondary" data-del-id="' + r.id + '">삭제</button></td>' +
+            '</tr>';
+        }).join("");
+
+        tbody.querySelectorAll("[data-del-id]").forEach(function (btn) {
+          btn.addEventListener("click", async function () {
+            const id = this.getAttribute("data-del-id");
+            if (!confirm("이 도메인 규칙을 삭제하시겠습니까?")) return;
+            try {
+              await App.request("/api/admin/domain-rules/" + id, { method: "DELETE", body: JSON.stringify({}) });
+              await loadDomainRules();
+              App.setMessage("삭제되었습니다.", "success");
+            } catch (e) {
+              App.setMessage(e.message, "error");
+            }
+          });
+        });
+      }
+
+      document.getElementById("domainForm").addEventListener("submit", async function (e) {
+        e.preventDefault();
+        const domain = this.elements.domain.value.trim();
+        const code   = this.elements.code.value.trim();
+        const note   = this.elements.note.value.trim();
+        try {
+          await App.request("/api/admin/domain-rules", {
+            method: "POST",
+            body: JSON.stringify({ domain, referralCode: code, note })
+          });
+          this.reset();
+          await loadDomainRules();
+          App.setMessage("도메인 규칙이 저장되었습니다.", "success");
+        } catch (e) {
+          App.setMessage(e.message, "error");
+        }
+      });
+
+      // ── 초기 로드 ────────────────────────────────────────────
+      await Promise.all([loadSettings(), loadDomainRules()]);
+    })();
+  </script>
+</body>
+</html>

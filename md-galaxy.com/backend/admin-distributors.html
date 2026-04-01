@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>총판 관리 | MD Galaxy Admin</title>
+  <link rel="stylesheet" href="/md-galaxy.com/backend/admin-style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand"><i class="brand-dot"></i>Distributor Operations</div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span class="muted" id="adminName">-</span>
+        <span class="badge" id="adminPathBadge">-</span>
+        <button type="button" class="secondary" id="refreshButton">새로고침</button>
+        <button type="button" class="secondary" id="logoutButton">로그아웃</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="nav-title">admin menu</div>
+        <a id="navDashboard" class="nav-link" href="dashboard">대시보드 <span>01</span></a>
+        <a id="navDistributors" class="nav-link" href="distributors">총판 관리 <span>02</span></a>
+        <a id="navMembers" class="nav-link" href="members">회원 관리 <span>03</span></a>
+        <a id="navSettings" class="nav-link" href="settings">사이트 설정 <span>04</span></a>
+      </aside>
+
+      <main class="content">
+        <section class="panel">
+          <div class="panel-head">
+            <h2>총판 신규 생성</h2>
+            <span class="muted">추천코드 기반 파트너 계정을 등록합니다.</span>
+          </div>
+          <div class="panel-body">
+            <form id="distributorForm" class="grid-2">
+              <label>이름<input type="text" name="name" required></label>
+              <label>아이디<input type="text" name="loginId" required></label>
+              <label>비밀번호<input type="password" name="password" required></label>
+              <label>추천코드<input type="text" name="referralCode" required></label>
+              <label>전화번호<input type="text" name="phone" required></label>
+              <label>이메일<input type="email" name="email" required></label>
+              <label>생년월일<input type="date" name="birthDate" required></label>
+              <label>추천인<input type="text" name="referrer" placeholder="미입력시 admin"></label>
+              <label>은행명<input type="text" name="bankName" required></label>
+              <label>계좌번호<input type="text" name="accountNumber" required></label>
+              <label>예금주<input type="text" name="accountHolder" required></label>
+              <div style="display:flex;align-items:flex-end;"><button type="submit">총판 생성</button></div>
+            </form>
+            <div class="message" id="messageBox"></div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h3>총판 목록</h3>
+            <span class="muted">상태 변경 및 상세 정보 조회</span>
+          </div>
+          <div class="panel-body">
+            <div class="toolbar">
+              <input id="searchInput" type="search" placeholder="이름, 아이디, 추천코드, 추천인, 이메일 검색" style="max-width:420px;width:100%;">
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>총판</th>
+                    <th>연락처</th>
+                    <th>추천정보</th>
+                    <th>계좌정보</th>
+                    <th>상태</th>
+                    <th>생성일</th>
+                  </tr>
+                </thead>
+                <tbody id="distributorsTableBody">
+                  <tr><td colspan="6" class="empty">데이터 로딩 중...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="/md-galaxy.com/backend/admin-app.js"></script>
+  <script>
+    (async function () {
+      const app = window.AdminApp;
+      const basePath = window.location.pathname.replace(/\/distributors$/, "").replace(/\/$/, "");
+
+      let distributors = [];
+
+      function renderTable() {
+        const body = document.getElementById("distributorsTableBody");
+        const keyword = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+        const filtered = distributors.filter((item) => {
+          const source = [item.name, item.loginId, item.referralCode, item.referrer, item.phone, item.email].join(" ").toLowerCase();
+          return !keyword || source.includes(keyword);
+        });
+
+        if (!filtered.length) {
+          body.innerHTML = '<tr><td colspan="6" class="empty">표시할 총판이 없습니다.</td></tr>';
+          return;
+        }
+
+        body.innerHTML = filtered.map((item) => {
+          return `<tr>
+            <td><strong>${app.escapeHtml(item.name)}</strong><small>ID: ${app.escapeHtml(item.loginId)}</small><small>Email: ${app.escapeHtml(item.email)}</small></td>
+            <td>${app.escapeHtml(item.phone)}<small>생년월일: ${app.escapeHtml(item.birthDate)}</small></td>
+            <td>추천인: ${app.escapeHtml(item.referrer)}<small>코드: ${app.escapeHtml(item.referralCode)}</small></td>
+            <td>${app.escapeHtml(item.bankName)}<small>${app.escapeHtml(item.accountNumber)}</small><small>${app.escapeHtml(item.accountHolder)}</small></td>
+            <td>${app.buildStatusSelect("distributor", item.id, item.status)}</td>
+            <td>${app.escapeHtml(item.createdAt)}</td>
+          </tr>`;
+        }).join("");
+      }
+
+      async function render(isSilent) {
+        await app.refreshSession();
+        const dashboard = await app.loadDashboard();
+        distributors = dashboard.distributors || [];
+        renderTable();
+        if (!isSilent) {
+          app.setMessage("총판 목록을 갱신했습니다.", "success");
+        }
+      }
+
+      try {
+        await app.refreshSession();
+        if (!app.state.admin) {
+          window.location.replace(basePath);
+          return;
+        }
+      } catch (_error) {
+        window.location.replace(basePath);
+        return;
+      }
+
+      app.wireCommon(basePath, "distributors");
+      document.getElementById("refreshButton").addEventListener("click", async () => {
+        try {
+          await render(false);
+        } catch (error) {
+          app.setMessage(error.message, "error");
+        }
+      });
+
+      app.bindSearchAndFilter("searchInput", renderTable);
+
+      document.getElementById("distributorForm").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        app.setMessage("");
+        const formData = new FormData(event.currentTarget);
+        try {
+          await app.request("/api/admin/distributors", {
+            method: "POST",
+            body: JSON.stringify({
+              name: formData.get("name"),
+              loginId: formData.get("loginId"),
+              password: formData.get("password"),
+              phone: formData.get("phone"),
+              email: formData.get("email"),
+              birthDate: formData.get("birthDate"),
+              referrer: formData.get("referrer"),
+              referralCode: formData.get("referralCode"),
+              bankName: formData.get("bankName"),
+              accountNumber: formData.get("accountNumber"),
+              accountHolder: formData.get("accountHolder")
+            })
+          });
+          event.currentTarget.reset();
+          await render(true);
+          app.setMessage("총판이 생성되었습니다.", "success");
+        } catch (error) {
+          app.setMessage(error.message, "error");
+        }
+      });
+
+      document.getElementById("distributorsTableBody").addEventListener("change", async (event) => {
+        const target = event.target;
+        if (!(target instanceof HTMLSelectElement)) {
+          return;
+        }
+        const id = target.getAttribute("data-distributor-status");
+        if (!id) {
+          return;
+        }
+
+        try {
+          await app.request(`/api/admin/distributors/${id}/status`, {
+            method: "PATCH",
+            body: JSON.stringify({ status: target.value })
+          });
+          await render(true);
+          app.setMessage("총판 상태를 업데이트했습니다.", "success");
+        } catch (error) {
+          app.setMessage(error.message, "error");
+        }
+      });
+
+      app.ensureAdminAlertBridge(async () => {
+        try {
+          await render(true);
+        } catch (_error) {
+        }
+      });
+      app.startPolling(render);
+
+      try {
+        await render(true);
+      } catch (error) {
+        app.setMessage(error.message || "데이터 로딩 실패", "error");
+      }
+    })();
+  </script>
+</body>
+</html>

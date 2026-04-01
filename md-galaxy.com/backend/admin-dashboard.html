@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>대시보드 | MD Galaxy Admin</title>
+  <link rel="stylesheet" href="/md-galaxy.com/backend/admin-style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand"><i class="brand-dot"></i>MD Galaxy Admin Dashboard</div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span class="muted" id="adminName">-</span>
+        <span class="badge" id="adminPathBadge">-</span>
+        <button type="button" class="secondary" id="refreshButton">새로고침</button>
+        <button type="button" class="secondary" id="logoutButton">로그아웃</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="nav-title">admin menu</div>
+        <a id="navDashboard" class="nav-link" href="dashboard">대시보드 <span>01</span></a>
+        <a id="navDistributors" class="nav-link" href="distributors">총판 관리 <span>02</span></a>
+        <a id="navMembers" class="nav-link" href="members">회원 관리 <span>03</span></a>
+        <a id="navSettings" class="nav-link" href="settings">사이트 설정 <span>04</span></a>
+      </aside>
+
+      <main class="content">
+        <section class="panel">
+          <div class="panel-head">
+            <h2>운영 핵심 지표</h2>
+            <span class="muted">실시간 운영 지표를 한 화면에서 확인합니다.</span>
+          </div>
+          <div class="panel-body">
+            <div class="grid-4" id="kpiGrid"></div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h3>알람 타입 분포</h3>
+            <span class="muted">최근 알람 유형별 발생 건수</span>
+          </div>
+          <div class="panel-body">
+            <div id="alertTypeChart" class="chart"></div>
+            <div id="alertTypeLegend" class="legend"></div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h3>가입 추세</h3>
+            <span class="muted">회원가입 로그 기반 일별 추이</span>
+          </div>
+          <div class="panel-body">
+            <div id="signupTrendChart" class="chart"></div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h3>실시간 접속 회원</h3>
+            <span class="muted">WebSocket 연결 기준 실접속 사용자</span>
+          </div>
+          <div class="panel-body">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>회원</th>
+                    <th>IP</th>
+                    <th>접속시각</th>
+                    <th>연결수</th>
+                    <th>User-Agent</th>
+                  </tr>
+                </thead>
+                <tbody id="onlineLiveTableBody">
+                  <tr><td colspan="5" class="empty">데이터 로딩 중...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h3>최근 알람</h3>
+            <span class="muted">최신 25건</span>
+          </div>
+          <div class="panel-body">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>시간</th>
+                    <th>타입</th>
+                    <th>계정</th>
+                    <th>메시지</th>
+                    <th>상태</th>
+                  </tr>
+                </thead>
+                <tbody id="alertsTableBody">
+                  <tr><td colspan="5" class="empty">데이터 로딩 중...</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="message" id="messageBox"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="/md-galaxy.com/backend/admin-app.js"></script>
+  <script>
+    (async function () {
+      const app = window.AdminApp;
+      const basePath = window.location.pathname.replace(/\/dashboard$/, "").replace(/\/$/, "");
+
+      async function render(isSilent) {
+        await app.refreshSession();
+        await app.loadDashboard();
+        const data = app.state.dashboard;
+        app.renderKpis(data.stats || {});
+        app.renderAlertBars(data.alerts || []);
+        app.renderSignupTrend(data.logs || []);
+        app.renderLiveOnlineUsers((app.state.liveOnlineUsers && app.state.liveOnlineUsers.length) ? app.state.liveOnlineUsers : (data.onlineUsers || []));
+        app.renderRecentAlerts(data.alerts || []);
+        if (!isSilent) {
+          app.setMessage("대시보드를 최신 상태로 갱신했습니다.", "success");
+        }
+      }
+
+      try {
+        await app.refreshSession();
+        if (!app.state.admin) {
+          window.location.replace(basePath);
+          return;
+        }
+      } catch (_error) {
+        window.location.replace(basePath);
+        return;
+      }
+
+      app.wireCommon(basePath, "dashboard");
+
+      document.getElementById("refreshButton").addEventListener("click", async () => {
+        try {
+          await render(false);
+        } catch (error) {
+          app.setMessage(error.message, "error");
+        }
+      });
+
+      app.ensureAdminAlertBridge(async (event) => {
+        if (event && event.type === "online_list" && Array.isArray(event.users)) {
+          app.renderLiveOnlineUsers(event.users);
+          return;
+        }
+        try {
+          await render(true);
+        } catch (_error) {
+        }
+      });
+
+      app.startPolling(render);
+
+      try {
+        await render(true);
+      } catch (error) {
+        app.setMessage(error.message || "대시보드 로딩 실패", "error");
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>관리자 로그인 | MD Galaxy</title>
+  <link rel="stylesheet" href="/md-galaxy.com/backend/admin-style.css">
+</head>
+<body>
+  <main class="login-wrap">
+    <section class="login-card">
+      <header class="login-head">
+        <div class="brand"><i class="brand-dot"></i>MD Galaxy Admin</div>
+        <h1>관리자 로그인</h1>
+        <p class="muted">인증 전에는 관리 화면과 데이터가 표시되지 않습니다.</p>
+      </header>
+      <div class="login-body">
+        <form id="adminLoginForm" class="stack">
+          <label>
+            관리자 아이디
+            <input type="text" name="username" autocomplete="username" required>
+          </label>
+          <label>
+            비밀번호
+            <input type="password" name="password" autocomplete="current-password" required>
+          </label>
+          <button type="submit">로그인</button>
+        </form>
+        <div class="message" id="messageBox"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/md-galaxy.com/backend/admin-app.js"></script>
+  <script>
+    (async function () {
+      const app = window.AdminApp;
+      const basePath = window.location.pathname.replace(/\/login$/, "").replace(/\/$/, "");
+      app.initAudioPool();
+      app.bindSoundUnlockByGesture();
+
+      try {
+        const admin = await app.refreshSession();
+        if (admin) {
+          window.location.replace(`${basePath}/dashboard`);
+          return;
+        }
+      } catch (_error) {
+      }
+
+      const form = document.getElementById("adminLoginForm");
+
+      // 제출 버튼 클릭 즉시 AudioContext 열어두기 (제스처 유효 시간 확보)
+      let greetingAudio = null;
+      form.addEventListener("submit", (e) => {
+        try {
+          greetingAudio = new Audio('/audio/have_a_good_time.mp3');
+          greetingAudio.volume = 1;
+          // 무음 재생해서 브라우저 차단 해제
+          greetingAudio.muted = true;
+          greetingAudio.play().then(() => {
+            greetingAudio.pause();
+            greetingAudio.currentTime = 0;
+            greetingAudio.muted = false;
+          }).catch(() => {});
+        } catch (_) {}
+      }, { capture: true });
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        app.setMessage("");
+
+        const formData = new FormData(form);
+        try {
+          const result = await app.request("/api/admin/login", {
+            method: "POST",
+            body: JSON.stringify({
+              username: formData.get("username"),
+              password: formData.get("password")
+            })
+          });
+
+          if (result.admin) {
+            // 미리 unlock된 오디오 재생 후 대시보드 이동
+            try {
+              const audio = greetingAudio || new Audio('/audio/have_a_good_time.mp3');
+              audio.volume = 1;
+              audio.currentTime = 0;
+              audio.muted = false;
+              let navigated = false;
+              function goToDashboard() {
+                if (navigated) return;
+                navigated = true;
+                window.location.replace(`${basePath}/dashboard`);
+              }
+              audio.addEventListener('ended', goToDashboard);
+              audio.addEventListener('error', goToDashboard);
+              setTimeout(goToDashboard, 8000);
+              audio.play().catch(goToDashboard);
+            } catch (_) {
+              window.location.replace(`${basePath}/dashboard`);
+            }
+            return;
+          }
+          app.setMessage("관리자 인증에 실패했습니다.", "error");
+        } catch (error) {
+          app.setMessage(error.message, "error");
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

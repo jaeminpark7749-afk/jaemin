@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>회원 관리 | MD Galaxy Admin</title>
+  <link rel="stylesheet" href="/md-galaxy.com/backend/admin-style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand"><i class="brand-dot"></i>Member Operations</div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span class="muted" id="adminName">-</span>
+        <span class="badge" id="adminPathBadge">-</span>
+        <button type="button" class="secondary" id="refreshButton">새로고침</button>
+        <button type="button" class="secondary" id="logoutButton">로그아웃</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="nav-title">admin menu</div>
+        <a id="navDashboard" class="nav-link" href="dashboard">대시보드 <span>01</span></a>
+        <a id="navDistributors" class="nav-link" href="distributors">총판 관리 <span>02</span></a>
+        <a id="navMembers" class="nav-link" href="members">회원 관리 <span>03</span></a>
+        <a id="navSettings" class="nav-link" href="settings">사이트 설정 <span>04</span></a>
+      </aside>
+
+      <main class="content">
+        <section class="panel">
+          <div class="panel-head">
+            <h2>회원 목록 및 승인</h2>
+            <span class="muted">회원 상태, 접속 로그, IP 차단을 통합 관리합니다.</span>
+          </div>
+          <div class="panel-body">
+            <div class="toolbar">
+              <input id="memberSearch" type="search" placeholder="이름, 아이디, 추천인, 전화번호, 이메일 검색" style="max-width:420px;width:100%;">
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>회원</th>
+                    <th>연락처</th>
+                    <th>추천인</th>
+                    <th>계좌정보</th>
+                    <th>상태</th>
+                    <th>가입일</th>
+                  </tr>
+                </thead>
+                <tbody id="membersTableBody">
+                  <tr><td colspan="6" class="empty">데이터 로딩 중...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h3>접속 중 회원</h3>
+            <span class="muted">실시간 세션 상태</span>
+          </div>
+          <div class="panel-body">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>회원</th>
+                    <th>IP</th>
+                    <th>마지막 확인</th>
+                    <th>만료</th>
+                    <th>브라우저</th>
+                    <th>동작</th>
+                  </tr>
+                </thead>
+                <tbody id="onlineTableBody">
+                  <tr><td colspan="6" class="empty">데이터 로딩 중...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h3>IP 차단 관리</h3>
+            <span class="muted">차단 등록과 해제를 빠르게 처리합니다.</span>
+          </div>
+          <div class="panel-body">
+            <form id="ipBlockForm" class="grid-3" style="margin-bottom:10px;">
+              <label>IP 주소<input type="text" name="ipAddress" placeholder="예: 127.0.0.1" required></label>
+              <label>사유<input type="text" name="reason" placeholder="차단 사유"></label>
+              <div style="display:flex;align-items:flex-end;"><button type="submit" class="danger">IP 차단</button></div>
+            </form>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>IP</th>
+                    <th>사유</th>
+                    <th>등록 관리자</th>
+                    <th>등록일</th>
+                    <th>동작</th>
+                  </tr>
+                </thead>
+                <tbody id="ipTableBody">
+                  <tr><td colspan="5" class="empty">데이터 로딩 중...</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="message" id="messageBox"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="/md-galaxy.com/backend/admin-app.js"></script>
+  <script>
+    (async function () {
+      const app = window.AdminApp;
+      const basePath = window.location.pathname.replace(/\/members$/, "").replace(/\/$/, "");
+
+      let users = [];
+      let online = [];
+      let ipBlocks = [];
+
+      function renderUsers() {
+        const body = document.getElementById("membersTableBody");
+        const keyword = (document.getElementById("memberSearch").value || "").trim().toLowerCase();
+        const filtered = users.filter((user) => {
+          const source = [user.name, user.loginId, user.phone, user.email, user.referrer, user.bankName].join(" ").toLowerCase();
+          return !keyword || source.includes(keyword);
+        });
+
+        if (!filtered.length) {
+          body.innerHTML = '<tr><td colspan="6" class="empty">표시할 회원이 없습니다.</td></tr>';
+          return;
+        }
+
+        body.innerHTML = filtered.map((user) => {
+          return `<tr>
+            <td><strong>${app.escapeHtml(user.name)}</strong><small>ID: ${app.escapeHtml(user.loginId)}</small><small>Email: ${app.escapeHtml(user.email)}</small></td>
+            <td>${app.escapeHtml(user.phone)}<small>생년월일: ${app.escapeHtml(user.birthDate)}</small></td>
+            <td>${app.escapeHtml(user.referrer)}</td>
+            <td>${app.escapeHtml(user.bankName)}<small>${app.escapeHtml(user.accountNumber)}</small><small>${app.escapeHtml(user.accountHolder)}</small></td>
+            <td>${app.buildStatusSelect("user", user.id, user.status)}</td>
+            <td>${app.escapeHtml(user.createdAt)}</td>
+          </tr>`;
+        }).join("");
+      }
+
+      function renderOnline() {
+        const body = document.getElementById("onlineTableBody");
+        if (!online.length) {
+          body.innerHTML = '<tr><td colspan="6" class="empty">접속 중인 회원이 없습니다.</td></tr>';
+          return;
+        }
+
+        body.innerHTML = online.map((entry) => {
+          return `<tr>
+            <td><strong>${app.escapeHtml(entry.name)}</strong><small>ID: ${app.escapeHtml(entry.loginId)}</small></td>
+            <td>${app.escapeHtml(entry.ipAddress || "-")}</td>
+            <td>${app.escapeHtml(entry.lastSeenAt || "-")}</td>
+            <td>${app.escapeHtml(entry.expiresAt || "-")}</td>
+            <td><small>${app.escapeHtml(entry.userAgent || "-")}</small></td>
+            <td><button type="button" class="warn" data-ip-block="${app.escapeHtml(entry.ipAddress || "")}">즉시 차단</button></td>
+          </tr>`;
+        }).join("");
+      }
+
+      function renderIpBlocks() {
+        const body = document.getElementById("ipTableBody");
+        if (!ipBlocks.length) {
+          body.innerHTML = '<tr><td colspan="5" class="empty">등록된 차단 IP가 없습니다.</td></tr>';
+          return;
+        }
+
+        body.innerHTML = ipBlocks.map((row) => {
+          return `<tr>
+            <td>${app.escapeHtml(row.ip_address)}</td>
+            <td>${app.escapeHtml(row.reason || "-")}</td>
+            <td>${app.escapeHtml(row.admin_username || "-")}</td>
+            <td>${app.escapeHtml(row.created_at || "-")}</td>
+            <td><button type="button" class="secondary" data-ip-unblock="${row.id}">해제</button></td>
+          </tr>`;
+        }).join("");
+      }
+
+      async function render(isSilent) {
+        await app.refreshSession();
+        const dashboard = await app.loadDashboard();
+        users = dashboard.users || [];
+        online = dashboard.onlineUsers || [];
+        ipBlocks = dashboard.ipBlocks || [];
+        renderUsers();
+        renderOnline();
+        renderIpBlocks();
+        if (!isSilent) {
+          app.setMessage("회원 관리 데이터를 갱신했습니다.", "success");
+        }
+      }
+
+      try {
+        await app.refreshSession();
+        if (!app.state.admin) {
+          window.location.replace(basePath);
+          return;
+        }
+      } catch (_error) {
+        window.location.replace(basePath);
+        return;
+      }
+
+      app.wireCommon(basePath, "members");
+      app.bindSearchAndFilter("memberSearch", renderUsers);
+
+      document.getElementById("refreshButton").addEventListener("click", async () => {
+        try {
+          await render(false);
+        } catch (error) {
+          app.setMessage(error.message, "error");
+        }
+      });
+
+      document.getElementById("membersTableBody").addEventListener("change", async (event) => {
+        const target = event.target;
+        if (!(target instanceof HTMLSelectElement)) {
+          return;
+        }
+        const id = target.getAttribute("data-user-status");
+        if (!id) {
+          return;
+        }
+        try {
+          await app.request(`/api/admin/users/${id}/status`, {
+            method: "PATCH",
+            body: JSON.stringify({ status: target.value })
+          });
+          await render(true);
+          app.setMessage("회원 상태를 변경했습니다.", "success");
+        } catch (error) {
+          app.setMessage(error.message, "error");
+        }
+      });
+
+      document.getElementById("onlineTableBody").addEventListener("click", async (event) => {
+        const button = event.target.closest("[data-ip-block]");
+        if (!button) {
+          return;
+        }
+        const ipAddress = button.getAttribute("data-ip-block");
+        if (!ipAddress) {
+          return;
+        }
+        try {
+          await app.request("/api/admin/ip-blocks", {
+            method: "POST",
+            body: JSON.stringify({ ipAddress, reason: "접속중 회원 즉시 차단" })
+          });
+          await render(true);
+          app.setMessage(`${ipAddress} IP를 차단했습니다.`, "success");
+        } catch (error) {
+          app.setMessage(error.message, "error");
+        }
+      });
+
+      document.getElementById("ipBlockForm").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const formData = new FormData(event.currentTarget);
+        try {
+          await app.request("/api/admin/ip-blocks", {
+            method: "POST",
+            body: JSON.stringify({
+              ipAddress: formData.get("ipAddress"),
+              reason: formData.get("reason")
+            })
+          });
+          event.currentTarget.reset();
+          await render(true);
+          app.setMessage("IP 차단을 등록했습니다.", "success");
+        } catch (error) {
+          app.setMessage(error.message, "error");
+        }
+      });
+
+      document.getElementById("ipTableBody").addEventListener("click", async (event) => {
+        const button = event.target.closest("[data-ip-unblock]");
+        if (!button) {
+          return;
+        }
+        const id = button.getAttribute("data-ip-unblock");
+        try {
+          await app.request(`/api/admin/ip-blocks/${id}`, { method: "DELETE" });
+          await render(true);
+          app.setMessage("IP 차단을 해제했습니다.", "success");
+        } catch (error) {
+          app.setMessage(error.message, "error");
+        }
+      });
+
+      app.ensureAdminAlertBridge(async () => {
+        try {
+          await render(true);
+        } catch (_error) {
+        }
+      });
+      app.startPolling(render);
+
+      try {
+        await render(true);
+      } catch (error) {
+        app.setMessage(error.message || "데이터 로딩 실패", "error");
+      }
+    })();
+  </script>
+</body>
+</html>

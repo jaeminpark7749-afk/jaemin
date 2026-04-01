@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>긴급 점검 중</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --border: #2a2d38;
+      --text: #e8eaf0;
+      --muted: #8b8fa8;
+      --warn: #e05252;
+      --warn-dim: rgba(224, 82, 82, 0.12);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Pretendard Variable", "Pretendard", -apple-system, sans-serif;
+      display: grid;
+      place-items: center;
+    }
+    .wrap {
+      width: 100%;
+      max-width: 540px;
+      padding: 32px 24px;
+      text-align: center;
+    }
+    .icon {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: var(--warn-dim);
+      border: 1px solid rgba(224, 82, 82, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 28px;
+      font-size: 32px;
+    }
+    h1 {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--warn);
+      margin-bottom: 12px;
+      letter-spacing: -0.01em;
+    }
+    p {
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.7;
+      margin-bottom: 8px;
+    }
+    .card {
+      margin-top: 32px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px 24px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--warn-dim);
+      border: 1px solid rgba(224, 82, 82, 0.25);
+      color: var(--warn);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--warn); animation: blink 1.2s ease-in-out infinite; }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+    #msg-title { font-size: 19px; font-weight: 700; margin-bottom: 10px; color: var(--text); }
+    #msg-body  { font-size: 14px; color: var(--muted); line-height: 1.65; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="icon">⚠️</div>
+    <div class="badge"><span class="dot"></span> 긴급 점검</div>
+    <h1 id="msg-title">긴급 점검 중입니다</h1>
+    <p id="msg-body">현재 긴급 점검이 진행 중입니다.<br>불편을 드려 죄송합니다. 빠른 시일 내에 복구하겠습니다.</p>
+    <div class="card">
+      <p style="font-size:13px;color:var(--muted);">서비스 재개 시 자동으로 연결됩니다.</p>
+    </div>
+  </div>
+  <script>
+    (function () {
+      fetch("/api/admin/maintenance-info").then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+        if (!d) return;
+        var t = document.getElementById("msg-title");
+        var b = document.getElementById("msg-body");
+        if (d.title) t.textContent = d.title;
+        if (d.message) b.innerHTML = d.message.replace(/\n/g, "<br>");
+      }).catch(function () {});
+    })();
+  </script>
+</body>
+</html>

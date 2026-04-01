@@ -1,0 +1,1459 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MD Galaxy Admin</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f2ede4;
+      --panel: rgba(255, 250, 242, 0.96);
+      --line: #dbcdb8;
+      --text: #231b12;
+      --muted: #6b5f51;
+      --brand: #9c5b2f;
+      --brand-dark: #6f3f20;
+      --accent: #274c77;
+      --ok: #2d6a4f;
+      --warn: #bc6c25;
+      --danger: #8c2f39;
+      --shadow: 0 20px 50px rgba(77, 53, 28, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Pretendard Variable", "Pretendard", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(156, 91, 47, 0.18), transparent 24%),
+        linear-gradient(180deg, #ece2d2 0%, var(--bg) 52%, #f8f5ef 100%);
+      min-height: 100vh;
+    }
+
+    .shell {
+      max-width: 1560px;
+      margin: 0 auto;
+      padding: 28px 18px 56px;
+    }
+
+    .hero {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: clamp(28px, 3.4vw, 46px);
+      line-height: 1.05;
+    }
+
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(156, 91, 47, 0.12);
+      color: var(--brand-dark);
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 340px minmax(0, 1fr);
+      gap: 18px;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid rgba(219, 205, 184, 0.9);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      backdrop-filter: blur(14px);
+    }
+
+    .panel-header {
+      padding: 22px 24px 14px;
+      border-bottom: 1px solid rgba(219, 205, 184, 0.72);
+    }
+
+    .panel-header h2,
+    .panel-header h3 {
+      margin: 0;
+      font-size: 19px;
+    }
+
+    .panel-header p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .panel-body {
+      padding: 22px 24px 24px;
+    }
+
+    .sidebar,
+    .content {
+      display: grid;
+      gap: 18px;
+      align-content: start;
+    }
+
+    .stats {
+      display: grid;
+      gap: 12px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .stat-card {
+      padding: 16px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(219, 205, 184, 0.8);
+    }
+
+    .stat-card strong {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .stat-card span {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--brand-dark);
+    }
+
+    form,
+    .stack {
+      display: grid;
+      gap: 12px;
+    }
+
+    .grid-2,
+    .grid-3 {
+      display: grid;
+      gap: 12px;
+    }
+
+    .grid-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .grid-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    label {
+      display: grid;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    input,
+    select,
+    button,
+    textarea {
+      width: 100%;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      padding: 12px 14px;
+      font: inherit;
+    }
+
+    input,
+    select,
+    textarea {
+      background: rgba(255, 255, 255, 0.86);
+      color: var(--text);
+    }
+
+    textarea {
+      min-height: 96px;
+      resize: vertical;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+      font-weight: 700;
+      color: #fff;
+      background: linear-gradient(135deg, var(--brand) 0%, var(--brand-dark) 100%);
+      transition: transform 0.16s ease, opacity 0.16s ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+    }
+
+    button.secondary {
+      background: rgba(35, 27, 18, 0.08);
+      color: var(--text);
+      border: 1px solid rgba(35, 27, 18, 0.08);
+    }
+
+    button.warn {
+      background: linear-gradient(135deg, #cc7d32 0%, #bc6c25 100%);
+    }
+
+    button.danger {
+      background: linear-gradient(135deg, #aa3e49 0%, #8c2f39 100%);
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar input,
+    .toolbar select {
+      max-width: 320px;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      background: rgba(45, 106, 79, 0.14);
+      color: var(--ok);
+    }
+
+    .status-pill.off {
+      background: rgba(140, 47, 57, 0.12);
+      color: var(--danger);
+    }
+
+    .message {
+      display: none;
+      padding: 12px 14px;
+      border-radius: 14px;
+      font-size: 14px;
+      white-space: pre-wrap;
+      background: rgba(35, 27, 18, 0.07);
+    }
+
+    .message.visible {
+      display: block;
+    }
+
+    .message.success {
+      background: rgba(45, 106, 79, 0.12);
+      color: var(--ok);
+    }
+
+    .message.error {
+      background: rgba(140, 47, 57, 0.12);
+      color: var(--danger);
+    }
+
+    .table-wrap {
+      overflow: auto;
+      border-radius: 18px;
+      border: 1px solid rgba(219, 205, 184, 0.8);
+      background: rgba(255, 255, 255, 0.74);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 1040px;
+    }
+
+    th,
+    td {
+      padding: 14px 12px;
+      border-bottom: 1px solid rgba(219, 205, 184, 0.72);
+      text-align: left;
+      vertical-align: top;
+      font-size: 13px;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background: rgba(239, 230, 216, 0.92);
+      color: var(--brand-dark);
+      font-size: 12px;
+      letter-spacing: 0.02em;
+    }
+
+    td strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    td small {
+      display: block;
+      margin-top: 4px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .action-row {
+      display: grid;
+      gap: 8px;
+      min-width: 140px;
+    }
+
+    .inline-button {
+      padding: 9px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .empty {
+      padding: 28px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    @media (max-width: 1180px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 860px) {
+      .hero {
+        flex-direction: column;
+      }
+
+      .stats-grid,
+      .grid-2,
+      .grid-3 {
+        grid-template-columns: 1fr;
+      }
+
+      .panel-body,
+      .panel-header {
+        padding-left: 18px;
+        padding-right: 18px;
+      }
+
+      .toolbar input,
+      .toolbar select {
+        max-width: none;
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <section class="hero">
+      <div>
+        <div class="badge">관리자 어드민</div>
+      </div>
+      <div class="badge" id="adminPathBadge">숨김 경로</div>
+    </section>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <section class="panel">
+          <div class="panel-header">
+            <h2>관리자 인증</h2>
+          </div>
+          <div class="panel-body">
+            <form id="adminLoginForm">
+              <label>
+                관리자 아이디
+                <input type="text" name="username" autocomplete="username" value="admin" required>
+              </label>
+              <label>
+                비밀번호
+                <input type="password" name="password" autocomplete="current-password" required>
+              </label>
+              <button type="submit">관리자 로그인</button>
+            </form>
+
+            <div id="adminSessionBox" class="stack hidden">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+                <strong id="adminName">admin</strong>
+                <span class="status-pill">인증됨</span>
+              </div>
+              <button type="button" class="secondary" id="refreshButton">전체 새로고침</button>
+              <button type="button" class="secondary" id="logoutButton">로그아웃</button>
+            </div>
+
+            <div id="messageBox" class="message"></div>
+          </div>
+        </section>
+
+        <section class="panel stats">
+          <div class="panel-header">
+            <h2>현황 요약</h2>
+          </div>
+          <div class="panel-body">
+            <div class="stats-grid" id="statsGrid">
+              <div class="stat-card"><strong>회원</strong><span>0</span></div>
+              <div class="stat-card"><strong>총판</strong><span>0</span></div>
+              <div class="stat-card"><strong>접속중 회원</strong><span>0</span></div>
+              <div class="stat-card"><strong>IP 차단</strong><span>0</span></div>
+              <div class="stat-card"><strong>미확인 알람</strong><span>0</span></div>
+              <div class="stat-card"><strong>승인대기 회원</strong><span>0</span></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <h2>IP 차단 등록</h2>
+          </div>
+          <div class="panel-body">
+            <form id="ipBlockForm">
+              <label>
+                IP 주소
+                <input type="text" name="ipAddress" placeholder="예: 127.0.0.1">
+              </label>
+              <label>
+                사유
+                <textarea name="reason" placeholder="차단 사유"></textarea>
+              </label>
+              <button type="submit" class="danger">IP 차단</button>
+            </form>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <h2>총판 생성</h2>
+          </div>
+          <div class="panel-body">
+            <form id="distributorForm" class="stack">
+              <div class="grid-2">
+                <label>
+                  이름
+                  <input type="text" name="name" required>
+                </label>
+                <label>
+                  아이디
+                  <input type="text" name="loginId" required>
+                </label>
+              </div>
+              <div class="grid-2">
+                <label>
+                  비밀번호
+                  <input type="password" name="password" required>
+                </label>
+                <label>
+                  추천인코드
+                  <input type="text" name="referralCode" required>
+                </label>
+              </div>
+              <div class="grid-2">
+                <label>
+                  전화번호
+                  <input type="text" name="phone" required>
+                </label>
+                <label>
+                  이메일
+                  <input type="email" name="email" required>
+                </label>
+              </div>
+              <div class="grid-2">
+                <label>
+                  생년월일
+                  <input type="date" name="birthDate" required>
+                </label>
+                <label>
+                  추천인
+                  <input type="text" name="referrer" placeholder="미입력시 admin">
+                </label>
+              </div>
+              <div class="grid-3">
+                <label>
+                  은행명
+                  <input type="text" name="bankName" required>
+                </label>
+                <label>
+                  계좌번호
+                  <input type="text" name="accountNumber" required>
+                </label>
+                <label>
+                  예금주
+                  <input type="text" name="accountHolder" required>
+                </label>
+              </div>
+              <button type="submit">총판 생성</button>
+            </form>
+          </div>
+        </section>
+      </aside>
+
+      <main class="content">
+        <section class="panel">
+          <div class="panel-header">
+            <h3>회원 정보 조회 및 승인 관리</h3>
+          </div>
+          <div class="panel-body">
+            <div class="toolbar">
+              <input type="search" id="userSearch" placeholder="이름, 아이디, 추천인, 전화번호, 이메일 검색">
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>회원</th>
+                    <th>연락처</th>
+                    <th>생년월일</th>
+                    <th>추천인</th>
+                    <th>계좌정보</th>
+                    <th>상태</th>
+                    <th>가입일</th>
+                  </tr>
+                </thead>
+                <tbody id="usersTableBody">
+                  <tr><td colspan="7" class="empty">로그인 후 회원 목록을 불러옵니다.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <h3>총판 관리</h3>
+          </div>
+          <div class="panel-body">
+            <div class="toolbar">
+              <input type="search" id="distributorSearch" placeholder="이름, 아이디, 추천인코드, 추천인 검색">
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>총판</th>
+                    <th>연락처</th>
+                    <th>생년월일</th>
+                    <th>추천인/코드</th>
+                    <th>계좌정보</th>
+                    <th>상태</th>
+                    <th>생성일</th>
+                  </tr>
+                </thead>
+                <tbody id="distributorsTableBody">
+                  <tr><td colspan="7" class="empty">로그인 후 총판 목록을 불러옵니다.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <h3>접속 중 회원 정보</h3>
+          </div>
+          <div class="panel-body">
+            <div class="toolbar">
+              <input type="search" id="onlineSearch" placeholder="이름, 아이디, IP 검색">
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>회원</th>
+                    <th>IP</th>
+                    <th>접속시간</th>
+                    <th>마지막 확인</th>
+                    <th>만료</th>
+                    <th>브라우저</th>
+                    <th>동작</th>
+                  </tr>
+                </thead>
+                <tbody id="onlineUsersTableBody">
+                  <tr><td colspan="7" class="empty">로그인 후 접속 중 회원 정보를 불러옵니다.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <h3>알람</h3>
+          </div>
+          <div class="panel-body">
+            <div class="toolbar">
+              <input type="search" id="alertSearch" placeholder="타입, 메시지, 계정 검색">
+              <select id="alertTypeFilter">
+                <option value="">전체 알람</option>
+                <option value="signup">가입 알람</option>
+                <option value="login">접속 알람</option>
+                <option value="deposit">충전 알람</option>
+                <option value="withdraw">환전 알람</option>
+                <option value="admin_login">관리자 접속 알람</option>
+              </select>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>시간</th>
+                    <th>타입</th>
+                    <th>계정</th>
+                    <th>메시지</th>
+                    <th>상태</th>
+                  </tr>
+                </thead>
+                <tbody id="alertsTableBody">
+                  <tr><td colspan="5" class="empty">로그인 후 알람을 불러옵니다.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <h3>회원 접속 로그</h3>
+          </div>
+          <div class="panel-body">
+            <div class="toolbar">
+              <input type="search" id="logSearch" placeholder="아이디, 이름, 액션, IP, 상세 검색">
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>시간</th>
+                    <th>회원</th>
+                    <th>액션</th>
+                    <th>IP</th>
+                    <th>상세</th>
+                  </tr>
+                </thead>
+                <tbody id="logsTableBody">
+                  <tr><td colspan="5" class="empty">로그인 후 회원 로그를 불러옵니다.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <h3>차단된 IP 목록</h3>
+          </div>
+          <div class="panel-body">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>IP</th>
+                    <th>사유</th>
+                    <th>등록 관리자</th>
+                    <th>등록일</th>
+                    <th>동작</th>
+                  </tr>
+                </thead>
+                <tbody id="ipBlocksTableBody">
+                  <tr><td colspan="5" class="empty">로그인 후 IP 차단 목록을 불러옵니다.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      admin: null,
+      stats: null,
+      users: [],
+      distributors: [],
+      onlineUsers: [],
+      alerts: [],
+      logs: [],
+      ipBlocks: [],
+      seenAlertIds: {},
+      pollTimer: null,
+      soundsReady: false,
+      alertStream: null
+    };
+
+    const elements = {
+      adminPathBadge: document.getElementById("adminPathBadge"),
+      adminLoginForm: document.getElementById("adminLoginForm"),
+      adminSessionBox: document.getElementById("adminSessionBox"),
+      adminName: document.getElementById("adminName"),
+      refreshButton: document.getElementById("refreshButton"),
+      logoutButton: document.getElementById("logoutButton"),
+      messageBox: document.getElementById("messageBox"),
+      statsGrid: document.getElementById("statsGrid"),
+      userSearch: document.getElementById("userSearch"),
+      distributorSearch: document.getElementById("distributorSearch"),
+      onlineSearch: document.getElementById("onlineSearch"),
+      logSearch: document.getElementById("logSearch"),
+      alertSearch: document.getElementById("alertSearch"),
+      alertTypeFilter: document.getElementById("alertTypeFilter"),
+      usersTableBody: document.getElementById("usersTableBody"),
+      distributorsTableBody: document.getElementById("distributorsTableBody"),
+      onlineUsersTableBody: document.getElementById("onlineUsersTableBody"),
+      alertsTableBody: document.getElementById("alertsTableBody"),
+      logsTableBody: document.getElementById("logsTableBody"),
+      ipBlocksTableBody: document.getElementById("ipBlocksTableBody"),
+      distributorForm: document.getElementById("distributorForm"),
+      ipBlockForm: document.getElementById("ipBlockForm")
+    };
+
+    const alertSounds = {
+      signup: new Audio("/audio/sign.mp3"),
+      login: new Audio("/audio/login.mp3"),
+      deposit: new Audio("/audio/deposit.mp3"),
+      withdraw: new Audio("/audio/withraw.mp3"),
+      admin_login: new Audio("/audio/login.mp3")
+    };
+
+    elements.adminPathBadge.textContent = window.location.pathname;
+
+    function escapeHtml(value) {
+      return String(value == null ? "" : value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+    }
+
+    function setMessage(message, type = "") {
+      elements.messageBox.textContent = message;
+      elements.messageBox.className = `message visible ${type}`.trim();
+    }
+
+    function clearMessage() {
+      elements.messageBox.textContent = "";
+      elements.messageBox.className = "message";
+    }
+
+    function prepareSounds() {
+      state.soundsReady = true;
+      Object.keys(alertSounds).forEach((key) => {
+        const sound = alertSounds[key];
+        sound.preload = "auto";
+        sound.load();
+        sound.muted = true;
+        const unlock = sound.play();
+        if (unlock && typeof unlock.then === "function") {
+          unlock.then(() => {
+            sound.pause();
+            sound.currentTime = 0;
+            sound.muted = false;
+          }).catch(() => {
+            sound.muted = false;
+          });
+        } else {
+          sound.muted = false;
+        }
+      });
+    }
+
+    function playAlertSound(type) {
+      if (!state.soundsReady) {
+        return;
+      }
+      const sound = alertSounds[type];
+      if (!sound) {
+        return;
+      }
+      sound.currentTime = 0;
+      sound.play().catch(() => {});
+    }
+
+    function syncAlertSound(shouldPlay) {
+      if (!state.admin) {
+        state.seenAlertIds = {};
+        return;
+      }
+      const newAlerts = [];
+      state.alerts.forEach((alert) => {
+        if (!state.seenAlertIds[alert.id]) {
+          state.seenAlertIds[alert.id] = true;
+          if (shouldPlay) {
+            newAlerts.push(alert);
+          }
+        }
+      });
+      if (!newAlerts.length) {
+        return;
+      }
+      playAlertSound(newAlerts[0].type);
+    }
+
+    function mergeIncomingAlert(alert) {
+      if (!alert || state.seenAlertIds[alert.id]) {
+        return;
+      }
+
+      state.seenAlertIds[alert.id] = true;
+      state.alerts.unshift(alert);
+      if (state.stats) {
+        state.stats.unreadAlerts = (state.stats.unreadAlerts || 0) + 1;
+      }
+      renderStats();
+      renderAlerts();
+      playAlertSound(alert.type);
+    }
+
+    function disconnectAlertStream() {
+      if (state.alertStream) {
+        state.alertStream.close();
+        state.alertStream = null;
+      }
+    }
+
+    function connectAlertStream() {
+      disconnectAlertStream();
+      if (!state.admin) {
+        return;
+      }
+
+      const stream = new EventSource("/api/admin/alerts/stream");
+      state.alertStream = stream;
+
+      stream.addEventListener("alert", (event) => {
+        try {
+          const alert = JSON.parse(event.data);
+          mergeIncomingAlert(alert);
+          request("/api/admin/dashboard")
+            .then((dashboard) => {
+              state.stats = dashboard.stats;
+              state.users = dashboard.users;
+              state.distributors = dashboard.distributors;
+              state.onlineUsers = dashboard.onlineUsers;
+              state.alerts = dashboard.alerts;
+              state.logs = dashboard.logs;
+              state.ipBlocks = dashboard.ipBlocks;
+              renderAll();
+            })
+            .catch(() => {});
+        } catch (error) {
+        }
+      });
+
+      stream.onerror = () => {
+        if (state.alertStream === stream) {
+          stream.close();
+          state.alertStream = null;
+          window.setTimeout(() => {
+            if (state.admin && !state.alertStream) {
+              connectAlertStream();
+            }
+          }, 3000);
+        }
+      };
+    }
+
+    function startPolling() {
+      stopPolling();
+      if (!state.admin) {
+        return;
+      }
+      state.pollTimer = window.setInterval(async () => {
+        try {
+          await refreshDashboard(true);
+        } catch (error) {
+        }
+      }, 10000);
+    }
+
+    function stopPolling() {
+      if (state.pollTimer) {
+        window.clearInterval(state.pollTimer);
+        state.pollTimer = null;
+      }
+    }
+
+    async function request(url, options = {}) {
+      const response = await fetch(url, {
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+          ...(options.headers || {})
+        },
+        ...options
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(data.message || "요청 처리에 실패했습니다.");
+      }
+      return data;
+    }
+
+    function toggleAuthView() {
+      const loggedIn = Boolean(state.admin);
+      elements.adminLoginForm.classList.toggle("hidden", loggedIn);
+      elements.adminSessionBox.classList.toggle("hidden", !loggedIn);
+      if (state.admin) {
+        elements.adminName.textContent = state.admin.username;
+      }
+    }
+
+    function renderStats() {
+      const stats = state.stats || {
+        users: { total: 0, pending: 0 },
+        distributors: { total: 0 },
+        onlineUsers: 0,
+        ipBlocks: 0,
+        unreadAlerts: 0
+      };
+
+      const cards = [
+        { label: "회원", value: stats.users ? stats.users.total || 0 : 0 },
+        { label: "총판", value: stats.distributors ? stats.distributors.total || 0 : 0 },
+        { label: "접속중 회원", value: stats.onlineUsers || 0 },
+        { label: "IP 차단", value: stats.ipBlocks || 0 },
+        { label: "미확인 알람", value: stats.unreadAlerts || 0 },
+        { label: "승인대기 회원", value: stats.users ? stats.users.pending || 0 : 0 }
+      ];
+
+      elements.statsGrid.innerHTML = cards.map((card) => {
+        return `<div class="stat-card"><strong>${escapeHtml(card.label)}</strong><span>${escapeHtml(card.value)}</span></div>`;
+      }).join("");
+    }
+
+    function renderUsers() {
+      const keyword = elements.userSearch.value.trim().toLowerCase();
+      const filtered = state.users.filter((user) => {
+        const source = [
+          user.name,
+          user.loginId,
+          user.phone,
+          user.email,
+          user.referrer,
+          user.bankName
+        ].join(" ").toLowerCase();
+        return !keyword || source.includes(keyword);
+      });
+
+      if (!filtered.length) {
+        elements.usersTableBody.innerHTML = '<tr><td colspan="7" class="empty">표시할 회원 정보가 없습니다.</td></tr>';
+        return;
+      }
+
+      elements.usersTableBody.innerHTML = filtered.map((user) => {
+        return `
+          <tr>
+            <td>
+              <strong>${escapeHtml(user.name)}</strong>
+              <small>ID: ${escapeHtml(user.loginId)}</small>
+              <small>Email: ${escapeHtml(user.email)}</small>
+            </td>
+            <td>
+              ${escapeHtml(user.phone)}
+              <small>예금주: ${escapeHtml(user.accountHolder)}</small>
+            </td>
+            <td>${escapeHtml(user.birthDate)}</td>
+            <td>
+              ${escapeHtml(user.referrer)}
+            </td>
+            <td>
+              ${escapeHtml(user.bankName)}
+              <small>${escapeHtml(user.accountNumber)}</small>
+              <small>${escapeHtml(user.accountHolder)}</small>
+            </td>
+            <td>
+              <select data-user-status="${user.id}">
+                <option value="pending" ${user.status === "pending" ? "selected" : ""}>승인대기</option>
+                <option value="approved" ${user.status === "approved" ? "selected" : ""}>승인</option>
+                <option value="rejected" ${user.status === "rejected" ? "selected" : ""}>거절</option>
+                <option value="blocked" ${user.status === "blocked" ? "selected" : ""}>차단</option>
+              </select>
+            </td>
+            <td>${escapeHtml(user.createdAt)}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderDistributors() {
+      const keyword = elements.distributorSearch.value.trim().toLowerCase();
+      const filtered = state.distributors.filter((distributor) => {
+        const source = [
+          distributor.name,
+          distributor.loginId,
+          distributor.referralCode,
+          distributor.referrer,
+          distributor.phone,
+          distributor.email
+        ].join(" ").toLowerCase();
+        return !keyword || source.includes(keyword);
+      });
+
+      if (!filtered.length) {
+        elements.distributorsTableBody.innerHTML = '<tr><td colspan="7" class="empty">표시할 총판 정보가 없습니다.</td></tr>';
+        return;
+      }
+
+      elements.distributorsTableBody.innerHTML = filtered.map((distributor) => {
+        return `
+          <tr>
+            <td>
+              <strong>${escapeHtml(distributor.name)}</strong>
+              <small>ID: ${escapeHtml(distributor.loginId)}</small>
+              <small>Email: ${escapeHtml(distributor.email)}</small>
+            </td>
+            <td>
+              ${escapeHtml(distributor.phone)}
+              <small>예금주: ${escapeHtml(distributor.accountHolder)}</small>
+            </td>
+            <td>${escapeHtml(distributor.birthDate)}</td>
+            <td>
+              추천인: ${escapeHtml(distributor.referrer)}
+              <small>코드: ${escapeHtml(distributor.referralCode)}</small>
+            </td>
+            <td>
+              ${escapeHtml(distributor.bankName)}
+              <small>${escapeHtml(distributor.accountNumber)}</small>
+              <small>${escapeHtml(distributor.accountHolder)}</small>
+            </td>
+            <td>
+              <select data-distributor-status="${distributor.id}">
+                <option value="pending" ${distributor.status === "pending" ? "selected" : ""}>승인대기</option>
+                <option value="approved" ${distributor.status === "approved" ? "selected" : ""}>승인</option>
+                <option value="rejected" ${distributor.status === "rejected" ? "selected" : ""}>거절</option>
+                <option value="blocked" ${distributor.status === "blocked" ? "selected" : ""}>차단</option>
+              </select>
+            </td>
+            <td>${escapeHtml(distributor.createdAt)}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderOnlineUsers() {
+      const keyword = elements.onlineSearch.value.trim().toLowerCase();
+      const filtered = state.onlineUsers.filter((entry) => {
+        const source = [entry.name, entry.loginId, entry.ipAddress, entry.phone, entry.email].join(" ").toLowerCase();
+        return !keyword || source.includes(keyword);
+      });
+
+      if (!filtered.length) {
+        elements.onlineUsersTableBody.innerHTML = '<tr><td colspan="7" class="empty">현재 접속 중인 회원이 없습니다.</td></tr>';
+        return;
+      }
+
+      elements.onlineUsersTableBody.innerHTML = filtered.map((entry) => {
+        return `
+          <tr>
+            <td>
+              <strong>${escapeHtml(entry.name)}</strong>
+              <small>ID: ${escapeHtml(entry.loginId)}</small>
+              <small>${escapeHtml(entry.phone)} / ${escapeHtml(entry.email)}</small>
+            </td>
+            <td>${escapeHtml(entry.ipAddress || "-")}</td>
+            <td>${escapeHtml(entry.createdAt)}</td>
+            <td>${escapeHtml(entry.lastSeenAt)}</td>
+            <td>${escapeHtml(entry.expiresAt)}</td>
+            <td><small>${escapeHtml(entry.userAgent || "-")}</small></td>
+            <td>
+              <div class="action-row">
+                <button type="button" class="inline-button danger" data-ip-block="${escapeHtml(entry.ipAddress || "")}">이 IP 차단</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderAlerts() {
+      const keyword = elements.alertSearch.value.trim().toLowerCase();
+      const type = elements.alertTypeFilter.value;
+      const filtered = state.alerts.filter((alert) => {
+        const source = [alert.type, alert.actorLoginId, alert.message, JSON.stringify(alert.metadata || {})].join(" ").toLowerCase();
+        return (!type || alert.type === type) && (!keyword || source.includes(keyword));
+      });
+
+      if (!filtered.length) {
+        elements.alertsTableBody.innerHTML = '<tr><td colspan="5" class="empty">표시할 알람이 없습니다.</td></tr>';
+        return;
+      }
+
+      elements.alertsTableBody.innerHTML = filtered.map((alert) => {
+        return `
+          <tr>
+            <td>${escapeHtml(alert.createdAt)}</td>
+            <td>${escapeHtml(alert.type)}</td>
+            <td>
+              ${escapeHtml(alert.actorLoginId || "-")}
+              <small>${escapeHtml(alert.actorType || "-")}</small>
+            </td>
+            <td>
+              ${escapeHtml(alert.message)}
+              <small>${escapeHtml(JSON.stringify(alert.metadata || {}))}</small>
+            </td>
+            <td>
+              ${alert.readAt ? '<span class="status-pill">확인</span>' : `<button type="button" class="inline-button secondary" data-alert-read="${alert.id}">확인 처리</button>`}
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderLogs() {
+      const keyword = elements.logSearch.value.trim().toLowerCase();
+      const filtered = state.logs.filter((log) => {
+        const source = [
+          log.name,
+          log.login_id,
+          log.action,
+          log.ip_address,
+          log.details,
+          log.user_agent
+        ].join(" ").toLowerCase();
+        return !keyword || source.includes(keyword);
+      });
+
+      if (!filtered.length) {
+        elements.logsTableBody.innerHTML = '<tr><td colspan="5" class="empty">표시할 회원 로그가 없습니다.</td></tr>';
+        return;
+      }
+
+      elements.logsTableBody.innerHTML = filtered.map((log) => {
+        return `
+          <tr>
+            <td>${escapeHtml(log.created_at)}</td>
+            <td>
+              <strong>${escapeHtml(log.name || "미확인")}</strong>
+              <small>${escapeHtml(log.login_id || "-")}</small>
+            </td>
+            <td>${escapeHtml(log.action)}</td>
+            <td>${escapeHtml(log.ip_address || "-")}</td>
+            <td>
+              ${escapeHtml(log.details || "-")}
+              <small>${escapeHtml(log.user_agent || "-")}</small>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderIpBlocks() {
+      if (!state.ipBlocks.length) {
+        elements.ipBlocksTableBody.innerHTML = '<tr><td colspan="5" class="empty">등록된 차단 IP가 없습니다.</td></tr>';
+        return;
+      }
+
+      elements.ipBlocksTableBody.innerHTML = state.ipBlocks.map((block) => {
+        return `
+          <tr>
+            <td>${escapeHtml(block.ip_address)}</td>
+            <td>${escapeHtml(block.reason || "-")}</td>
+            <td>${escapeHtml(block.admin_username || "-")}</td>
+            <td>${escapeHtml(block.created_at)}</td>
+            <td>
+              <button type="button" class="inline-button secondary" data-ip-unblock="${block.id}">차단 해제</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderAll() {
+      renderStats();
+      renderUsers();
+      renderDistributors();
+      renderOnlineUsers();
+      renderAlerts();
+      renderLogs();
+      renderIpBlocks();
+    }
+
+    async function refreshDashboard(shouldPlaySound = false) {
+      const session = await request("/api/admin/session");
+      state.admin = session.admin;
+      toggleAuthView();
+
+      if (!state.admin) {
+        state.stats = null;
+        state.users = [];
+        state.distributors = [];
+        state.onlineUsers = [];
+        state.alerts = [];
+        state.logs = [];
+        state.ipBlocks = [];
+        stopPolling();
+        disconnectAlertStream();
+        state.seenAlertIds = {};
+        renderAll();
+        return;
+      }
+
+      const dashboard = await request("/api/admin/dashboard");
+      state.stats = dashboard.stats;
+      state.users = dashboard.users;
+      state.distributors = dashboard.distributors;
+      state.onlineUsers = dashboard.onlineUsers;
+      state.alerts = dashboard.alerts;
+      state.logs = dashboard.logs;
+      state.ipBlocks = dashboard.ipBlocks;
+      syncAlertSound(shouldPlaySound);
+      connectAlertStream();
+      startPolling();
+      renderAll();
+    }
+
+    elements.adminLoginForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      clearMessage();
+      const formData = new FormData(elements.adminLoginForm);
+      try {
+        const result = await request("/api/admin/login", {
+          method: "POST",
+          body: JSON.stringify({
+            username: formData.get("username"),
+            password: formData.get("password")
+          })
+        });
+        prepareSounds();
+        state.admin = result.admin;
+        toggleAuthView();
+        setMessage("관리자 로그인이 완료되었습니다.", "success");
+        await refreshDashboard();
+      } catch (error) {
+        setMessage(error.message, "error");
+      }
+    });
+
+    elements.refreshButton.addEventListener("click", async () => {
+      clearMessage();
+      try {
+        await refreshDashboard();
+        setMessage("전체 목록을 새로고침했습니다.", "success");
+      } catch (error) {
+        setMessage(error.message, "error");
+      }
+    });
+
+    elements.logoutButton.addEventListener("click", async () => {
+      clearMessage();
+      try {
+        await request("/api/admin/logout", { method: "POST" });
+        state.admin = null;
+        stopPolling();
+        disconnectAlertStream();
+        toggleAuthView();
+        await refreshDashboard();
+        setMessage("관리자 로그아웃되었습니다.", "success");
+      } catch (error) {
+        setMessage(error.message, "error");
+      }
+    });
+
+    elements.ipBlockForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      clearMessage();
+      const formData = new FormData(elements.ipBlockForm);
+      try {
+        await request("/api/admin/ip-blocks", {
+          method: "POST",
+          body: JSON.stringify({
+            ipAddress: formData.get("ipAddress"),
+            reason: formData.get("reason")
+          })
+        });
+        elements.ipBlockForm.reset();
+        await refreshDashboard();
+        setMessage("IP 차단이 등록되었습니다.", "success");
+      } catch (error) {
+        setMessage(error.message, "error");
+      }
+    });
+
+    elements.distributorForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      clearMessage();
+      const formData = new FormData(elements.distributorForm);
+      try {
+        await request("/api/admin/distributors", {
+          method: "POST",
+          body: JSON.stringify({
+            name: formData.get("name"),
+            loginId: formData.get("loginId"),
+            password: formData.get("password"),
+            phone: formData.get("phone"),
+            email: formData.get("email"),
+            birthDate: formData.get("birthDate"),
+            referrer: formData.get("referrer"),
+            referralCode: formData.get("referralCode"),
+            bankName: formData.get("bankName"),
+            accountNumber: formData.get("accountNumber"),
+            accountHolder: formData.get("accountHolder")
+          })
+        });
+        elements.distributorForm.reset();
+        await refreshDashboard();
+        setMessage("총판이 생성되었습니다.", "success");
+      } catch (error) {
+        setMessage(error.message, "error");
+      }
+    });
+
+    elements.usersTableBody.addEventListener("change", async (event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLSelectElement)) {
+        return;
+      }
+      const userId = target.getAttribute("data-user-status");
+      if (!userId) {
+        return;
+      }
+      clearMessage();
+      try {
+        await request(`/api/admin/users/${userId}/status`, {
+          method: "PATCH",
+          body: JSON.stringify({ status: target.value })
+        });
+        await refreshDashboard();
+        setMessage("회원 상태를 변경했습니다.", "success");
+      } catch (error) {
+        setMessage(error.message, "error");
+      }
+    });
+
+    elements.distributorsTableBody.addEventListener("change", async (event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLSelectElement)) {
+        return;
+      }
+      const distributorId = target.getAttribute("data-distributor-status");
+      if (!distributorId) {
+        return;
+      }
+      clearMessage();
+      try {
+        await request(`/api/admin/distributors/${distributorId}/status`, {
+          method: "PATCH",
+          body: JSON.stringify({ status: target.value })
+        });
+        await refreshDashboard();
+        setMessage("총판 상태를 변경했습니다.", "success");
+      } catch (error) {
+        setMessage(error.message, "error");
+      }
+    });
+
+    elements.onlineUsersTableBody.addEventListener("click", async (event) => {
+      const button = event.target.closest("[data-ip-block]");
+      if (!button) {
+        return;
+      }
+      const ipAddress = button.getAttribute("data-ip-block");
+      if (!ipAddress) {
+        return;
+      }
+      clearMessage();
+      try {
+        await request("/api/admin/ip-blocks", {
+          method: "POST",
+          body: JSON.stringify({
+            ipAddress,
+            reason: "온라인 회원 목록에서 즉시 차단"
+          })
+        });
+        await refreshDashboard();
+        setMessage(`${ipAddress} IP를 차단했습니다.`, "success");
+      } catch (error) {
+        setMessage(error.message, "error");
+      }
+    });
+
+    elements.alertsTableBody.addEventListener("click", async (event) => {
+      const button = event.target.closest("[data-alert-read]");
+      if (!button) {
+        return;
+      }
+      clearMessage();
+      try {
+        await request(`/api/admin/alerts/${button.getAttribute("data-alert-read")}/read`, {
+          method: "PATCH",
+          body: JSON.stringify({})
+        });
+        await refreshDashboard();
+        setMessage("알람을 확인 처리했습니다.", "success");
+      } catch (error) {
+        setMessage(error.message, "error");
+      }
+    });
+
+    elements.ipBlocksTableBody.addEventListener("click", async (event) => {
+      const button = event.target.closest("[data-ip-unblock]");
+      if (!button) {
+        return;
+      }
+      clearMessage();
+      try {
+        await request(`/api/admin/ip-blocks/${button.getAttribute("data-ip-unblock")}`, {
+          method: "DELETE"
+        });
+        await refreshDashboard();
+        setMessage("IP 차단을 해제했습니다.", "success");
+      } catch (error) {
+        setMessage(error.message, "error");
+      }
+    });
+
+    [
+      elements.userSearch,
+      elements.distributorSearch,
+      elements.onlineSearch,
+      elements.logSearch,
+      elements.alertSearch
+    ].forEach((input) => input.addEventListener("input", renderAll));
+
+    elements.alertTypeFilter.addEventListener("change", renderAll);
+
+    refreshDashboard().catch((error) => {
+      toggleAuthView();
+      renderAll();
+      setMessage(error.message || "초기 데이터를 불러오지 못했습니다.", "error");
+    });
+  </script>
+</body>
+</html>

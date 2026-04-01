@@ -1,0 +1,1992 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MD 갤럭시트레이더</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+@font-face {
+  font-size: 52px;
+  font-weight: 400;
+  font-weight: 800;
+  font-display: swap;
+  color: rgb(79, 172, 254);
+@font-face {
+  font-family: "PretendardLocal";
+  src: url("/fonts/GmarketSansTTFBold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  font-size: 43px;
+  font-family: "GmarketSans";
+  font-weight: 800;
+  font-weight: 400;
+  color: rgb(79, 172, 254);
+  font-display: swap;
+}
+@font-face {
+  font-family: "GmarketSans";
+  src: url("/fonts/GmarketSansTTFBold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  color: rgb(79, 172, 254);
+}
+@font-face {
+  font-family: "Gilroy";
+  src: url("/fonts/Gilroy-Light.woff2") format("woff2");
+  font-weight: 300;
+  font-display: swap;
+}
+  font-weight: 400;
+  font-family: "Gilroy";
+  src: url("/fonts/Gilroy-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Gilroy";
+  src: url("/fonts/Gilroy-ExtraBold.woff2") format("woff2");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html { font-size: 15px; scroll-behavior: smooth; }
+body {
+  font-family: "PretendardLocal", Gilroy, GmarketSans, "Apple SD Gothic Neo", "Malgun Gothic", "Nanum Gothic", "Noto Sans", sans-serif;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 24px;
+  color: #212121;
+  background: #fff;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+a { text-decoration: none; color: inherit; }
+ul, li { list-style: none; }
+img { display: block; max-width: 100%; }
+button { font: inherit; }
+
+/* ===== HEADER: original + fixed ===== */
+#site-header-original{
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 92px;
+  z-index: 400;
+}
+
+#site-header-fixed{
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 92px;
+  z-index: 1000;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-8px);
+  transition: opacity .22s ease, transform .22s ease, visibility .22s ease;
+}
+
+body.header-scrolled #site-header-fixed{
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.header-shell{
+  position: relative;
+  width: 100%;
+  height: 92px;
+}
+
+.header-bg{
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0);
+}
+
+#site-header-fixed .header-bg{
+  background: rgba(0,0,0,0.65);
+}
+
+.header-inside{
+  position: relative;
+  width: 100%;
+  max-width: 1660px;
+  height: 92px;
+  margin: 0 auto;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.header-logo-col,
+.header-menu-col,
+.header-auth-col{
+  position: static;
+  height: 92px;
+  display: flex;
+  align-items: center;
+}
+
+.header-logo-col{
+  justify-content: flex-start;
+  width: 380px;
+  min-width: 380px;
+  margin-left: -20px;
+  flex-shrink: 0;
+}
+
+.header-menu-col{
+  flex: 1 1 auto;
+  min-width: 0;
+  justify-content: center;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.header-auth-col{
+  justify-content: flex-end;
+  width: 380px;
+  min-width: 380px;
+  margin-right: -12px;
+}
+
+.header-logo-link{
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 380px;
+  height: 56px;
+}
+
+.header-logo-img{
+  display: block;
+  width: auto;
+  max-width: 380px;
+  height: 78px;
+  object-fit: contain;
+  object-position: left center;
+}
+
+.header-menu{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 92px;
+  font-size: 0;
+  white-space: nowrap;
+}
+
+.header-menu > li{
+  display: flex;
+  position: relative;
+  height: 92px;
+  vertical-align: top;
+}
+
+.header-menu > li > a{
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 92px;
+  padding-left: 21px;
+  padding-right: 21px;
+  font-family: "PretendardLocal", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  font-size: 19px;
+  font-weight: 900;
+  line-height: 1;
+  color: #fff;
+  text-align: center;
+  white-space: nowrap;
+  letter-spacing: 0.01em;
+  transform: scaleX(1.03) scaleY(0.95);
+  transform-origin: center center;
+}
+
+.header-menu > li > a.active,
+.header-menu > li > a:hover{
+  color: rgb(79, 172, 254);
+}
+
+.menu-home,
+.menu-goods,
+.menu-notice,
+.menu-company,
+.menu-hts,
+.menu-mts { width: auto; }
+
+.header-auth{
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+  height: 92px;
+}
+
+.header-auth a{
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: "PretendardLocal", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  font-size: 15px;
+  line-height: 26px;
+  font-weight: 600;
+  color: #fff;
+  white-space: nowrap;
+}
+
+.auth-login,
+.auth-join{ width: auto; }
+
+.header-auth svg{
+  width: 13px;
+  height: 13px;
+  flex-shrink: 0;
+}
+
+/* ===== HERO ===== */
+#hero{
+  position: relative;
+  width: 100%;
+  height: 705px;
+  overflow: hidden;
+  background: #111;
+}
+.slide-track{
+  display:flex;
+  position:absolute;
+  inset:0;
+  width:500%;   /* 5 slides: clone3 + s1 + s2 + s3 + clone1 */
+  height:100%;
+  will-change: transform;
+  cursor: grab;
+}
+.slide-track:active{ cursor: grabbing; }
+.slide{
+  flex: 0 0 calc(100% / 5); /* 20% each */
+  height:100%;
+  background-size: cover;
+  background-position: center 42%;
+  background-repeat: no-repeat;
+  position: relative;
+}
+.slide::after{
+  content:'';
+  position:absolute;
+  inset:0;
+  background: rgba(15,22,55,0.68);
+}
+
+@media (max-width: 768px){
+  .slide::after{ background: rgba(15,22,55,0.62); }
+}
+
+/* 원본 느낌으로 1번 슬라이드만 책상형 이미지 */
+.slide-1 { background-image: url('/md-galaxy.com/html/asset/thumbnail/20221122/1.jpg'); }
+.slide-2 { background-image: url('/md-galaxy.com/html/asset/thumbnail/20221122/2.png'); }
+.slide-3 { background-image: url('/md-galaxy.com/html/asset/thumbnail/20221122/3.jpg'); }
+
+.hero-body{
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 122px 24px 138px;
+  text-align: center;
+}
+
+.hero-body h1{
+  margin: 0 0 20px;
+  font-family: "GmarketSans", sans-serif;
+  font-size: 64px;
+  line-height: 1.04;
+  font-weight: 800;
+  letter-spacing: -1.8px;
+  color: rgb(79, 172, 254);
+  text-transform: uppercase;
+  text-shadow: 0 2px 32px rgba(0,0,0,0.4);
+}
+
+.hero-body .hero-sub{
+  margin: 0 0 8px;
+  font-family: "GmarketSans", sans-serif;
+  font-size: 22px;
+  line-height: 1.05;
+  font-weight: 800;
+  letter-spacing: -1px;
+  color: rgb(79, 172, 254);
+}
+
+.hero-body p{
+  margin: 0;
+  font-size: 38px;
+    font-family: "Noto Sans KR", "PretendardLocal", sans-serif;
+  font-weight: 800;
+  .hero-body h1{ font-weight: 800; }
+  .hero-body .hero-sub{ font-weight: 800; }
+  .hero-body .hero-desc{ font-weight: 500; }
+}
+.hero-body .hero-desc{
+  margin-top: 10px;
+  font-family: "GmarketSans", sans-serif;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 700;
+  color: rgba(255,255,255,0.93);
+  letter-spacing: 0.1px;
+}
+
+@media (min-width: 769px){
+  .hero-body h1,
+  .hero-body .hero-sub,
+  .hero-body .hero-desc{
+    font-family: "GmarketSans", sans-serif;
+  }
+  .hero-body h1{ font-weight: 800; }
+  .hero-body .hero-sub{ font-weight: 800; }
+  .hero-body .hero-desc{ font-weight: 700; }
+}
+
+.slide-dots{
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  z-index: 12;
+  display: flex;
+  gap: 10px;
+}
+
+.slide-dot{
+  width: 9px;
+  height: 9px;
+  padding: 0;
+  border: 1px solid rgba(255,255,255,0.7);
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+.slide-dot.active{
+  background: #fff;
+  border-color: #fff;
+}
+
+/* ===== TICKER : original widget ===== */
+#ticker-wrap{
+  position:relative;
+  z-index:20;
+  width:100%;
+  height:74px;
+  overflow:hidden;
+  background:#131722;
+}
+
+#tv-ticker-frame{
+  display:block;
+  width:100%;
+  height:74px;
+  border:0;
+  position:relative;
+  z-index:1;
+}
+
+#ticker-wrap .ticker-top-mask{
+  position:absolute;
+  left:0;
+  right:0;
+  top:0;
+  height:46px;
+  background:transparent;
+  z-index:2;
+  pointer-events:none;
+}
+
+/* ===== COMPANY company ===== */
+.company-section {
+  position: relative;
+  background: #f7f7f7;
+  padding: 64px 0 80px;
+  overflow: hidden;
+}
+
+.company-inner {
+  position: relative;
+  width: min(820px, calc(100% - 64px));
+  margin: 0 auto;
+  text-align: center;
+  z-index: 2;
+}
+
+.company-title-row {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin-bottom: 40px;
+}
+
+.company-title-row::before,
+.company-title-row::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid #ccc;
+}
+
+.company-title {
+  font-size: 22px;
+  font-weight: 300;
+  line-height: 1;
+  color: #999;
+  letter-spacing: 1px;
+}
+
+.company-brand {
+  font-size: 28px;
+  line-height: 1.2;
+  font-weight: 700;
+  color: #4facfe;
+  letter-spacing: -0.5px;
+  margin-bottom: 32px;
+}
+
+.company-copy {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 0 12px;
+}
+
+.company-copy p {
+  font-size: 15px;
+  line-height: 1.85;
+  font-weight: 700;
+  letter-spacing: -0.1px;
+  color: #222;
+  margin: 0 0 32px;
+  text-align: center;
+}
+
+.company-copy p:last-of-type {
+  margin-bottom: 0;
+}
+
+.company-divider {
+  width: 100%;
+  max-width: 720px;
+  margin: 36px auto 28px;
+  border: none;
+  border-top: 1px solid #ddd;
+}
+
+.company-security-title {
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: #111;
+  margin-bottom: 12px;
+  letter-spacing: -0.1px;
+}
+
+.company-security-copy {
+  max-width: 680px;
+  margin: 0 auto;
+  font-size: 14px;
+  line-height: 1.85;
+  font-weight: 400;
+  color: #444;
+  letter-spacing: -0.1px;
+}
+
+.company-cta {
+  margin: 32px 0 22px;
+  font-size: 16px;
+  line-height: 1.6;
+  font-weight: 700;
+  color: #111;
+  letter-spacing: -0.2px;
+}
+
+.company-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+}
+
+.company-btn {
+  min-width: 160px;
+  height: 44px;
+  border: 1px solid #cfcfcf;
+  background: #f5f5f5;
+  color: #535353;
+  font-size: 14px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.company-btn:hover {
+  border-color: #8fbff1;
+  color: #3576bb;
+  background: #f1f7ff;
+}
+
+/* ===== FOOTER ===== */
+footer {
+  background: rgb(61, 72, 80);
+  padding: 36px 80px 22px;
+}
+.footer-inner{
+  max-width: 1020px;
+  margin: 0 auto;
+}
+.footer-nav {
+  display: flex;
+  gap: 24px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid rgba(255,255,255,0.15);
+  margin-bottom: 42px;
+  font-family: "GmarketSans", sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.6;
+}
+.footer-nav a {
+  font-family: "GmarketSans", sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.6;
+  color: rgba(255,255,255,0.86);
+}
+.footer-company {
+  font-family: "GmarketSans", sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.714;
+  color: #fff;
+  margin-bottom: 5px;
+}
+.footer-meta {
+  font-size: 13px;
+  color: rgba(255,255,255,0.45);
+  line-height: 1.8;
+}
+.footer-copy {
+  font-family: "Gilroy", sans-serif;
+  margin-top: 12px;
+  font-size: 13px;
+  font-weight: 300;
+  line-height: 2.4;
+  color: rgba(255,255,255,0.28);
+}
+
+/* ===== RISK ===== */
+.risk-section {
+  background: rgb(61, 72, 80);
+  padding: 0 80px 34px;
+}
+.risk-inner{
+  max-width: 1020px;
+  margin: 0 auto;
+  text-align: center;
+}
+.risk-section h4 {
+  font-size: 15px;
+  font-weight: 500;
+  color: rgba(255,255,255,0.82);
+  margin-bottom: 10px;
+}
+.risk-section p {
+  font-size: 15px;
+  color: rgba(255,255,255,0.52);
+  line-height: 1.5;
+}
+
+/* ===== LIVE UI EDITOR ===== */
+.ui-editor-panel{
+  display: none;
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 5000;
+  width: 320px;
+  background: rgba(17,22,28,0.94);
+  color: #fff;
+  border: 1px solid rgba(255,255,255,0.18);
+  border-radius: 10px;
+  box-shadow: 0 12px 30px rgba(0,0,0,0.34);
+  font-family: "Noto Sans KR", sans-serif;
+}
+
+.ui-editor-head{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid rgba(255,255,255,0.12);
+}
+
+.ui-editor-head strong{
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.ui-editor-head button,
+.ui-editor-actions button{
+  border: 1px solid rgba(255,255,255,0.25);
+  background: rgba(255,255,255,0.08);
+  color: #fff;
+  border-radius: 6px;
+  padding: 6px 9px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.ui-editor-head button:hover,
+.ui-editor-actions button:hover{
+  background: rgba(255,255,255,0.2);
+}
+
+.ui-editor-body{
+  padding: 12px;
+  display: none;
+}
+
+body.editor-mode .ui-editor-body{
+  display: block;
+}
+
+.ui-editor-row{
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.ui-editor-row label{
+  font-size: 12px;
+  color: rgba(255,255,255,0.82);
+}
+
+.ui-editor-row input,
+.ui-editor-row textarea,
+.ui-editor-row select{
+  width: 100%;
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.2);
+  color: #fff;
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-size: 12px;
+}
+
+.ui-editor-row textarea{
+  min-height: 64px;
+  resize: vertical;
+}
+
+.ui-editor-actions{
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.editor-target{
+  transition: outline-color .12s ease;
+}
+
+body.editor-mode .editor-target{
+  outline: 1px dashed rgba(255,255,255,0.22);
+  cursor: move;
+}
+
+body.editor-mode .editor-target.editor-selected{
+  outline: 2px solid rgb(79, 172, 254);
+  box-shadow: 0 0 0 2px rgba(79,172,254,0.22);
+}
+
+.ui-editor-help{
+  margin-top: 6px;
+  font-size: 11px;
+  color: rgba(255,255,255,0.72);
+  line-height: 1.4;
+}
+
+/* ===== responsive ===== */
+@media (max-width: 1100px){
+  .header-inside{
+    max-width: 100%;
+    padding: 0;
+  }
+  .header-logo-col{
+    width: 280px;
+  }
+  .header-auth-col{
+    min-width: 160px;
+  }
+  .header-logo-link{
+    width: 280px;
+    height: 44px;
+  }
+  .header-logo-img{
+    max-width: 280px;
+    height: 44px;
+  }
+  .header-menu > li > a{
+    font-size: 16px;
+    padding: 0 10px;
+  }
+  .company-inner {
+    width: calc(100% - 46px);
+  }
+  .company-title {
+    font-size: 20px;
+  }
+  .company-brand {
+    font-size: 24px;
+  }
+  .company-copy p {
+    font-size: 14px;
+  }
+  .company-security-title {
+    font-size: 14px;
+  }
+  .company-security-copy {
+    font-size: 13px;
+  }
+  .company-cta {
+    font-size: 15px;
+  }
+}
+@media (max-width: 768px){
+  #site-header-original{ display: none; }
+  #site-header-fixed{
+    height: 49px;
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+  .header-shell{ height: 49px; }
+  .header-bg{ background: rgba(56,58,61,0.92); }
+  .header-shell{ border-bottom: 2px solid #15171a; }
+  .header-inside{
+    height: 49px;
+    position: relative;
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    padding: 0 10px;
+  }
+  .header-logo-col{
+    position: absolute !important;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%) !important;
+    z-index: 1 !important;
+    width: 100%;
+    min-width: 0 !important;
+    margin-left: 0 !important;
+    flex: none;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: auto;
+    pointer-events: none;
+  }
+  .header-logo-link{
+    width: 100%;
+    height: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: auto;
+  }
+  .header-logo-img{
+    max-width: 164px;
+    height: auto;
+    object-fit: contain;
+  }
+  .header-logo-img.mobile-logo{ object-position: center center; }
+  .header-logo-img.pc-logo{ display: none !important; }
+  .header-logo-img.mobile-logo{ display: block !important; }
+  .header-menu-col{ display:none !important; }
+  .header-auth-col{ display: none !important; }
+  .mobile-ham-btn{ display: flex !important; order: 1; flex-shrink: 0; width: 44px; height: 44px; margin-left: -6px; z-index: 2; }
+  .mobile-ham-right{ display: flex !important; order: 3; width: 44px; flex-shrink: 0; margin-left: auto; margin-right: -6px; }
+
+  #hero{
+    height: 295px;
+  }
+  .hero-body{
+    top: 52px;
+    padding: 0 20px;
+  }
+  .hero-body h1{
+    font-size: 28px;
+    letter-spacing: 2px;
+  }
+  .hero-body p{
+    font-size: 22px;
+    line-height: 1.2;
+  }
+  .hero-body .hero-sub{
+    font-size: 24px;
+  }
+  .hero-body .hero-desc{
+    font-size: 13px;
+    line-height: 22px;
+    margin-top: 12px;
+  }
+  .guide-items{
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .features-grid{
+    grid-template-columns: 1fr;
+  }
+  .company-section {
+    padding: 44px 0 54px;
+  }
+  .company-inner {
+    width: calc(100% - 40px);
+  }
+  .company-title-row {
+    gap: 10px;
+    margin-bottom: 26px;
+  }
+  .company-title {
+    font-size: 18px;
+  }
+  .company-brand {
+    font-size: 22px;
+    margin-bottom: 24px;
+  }
+  .company-copy {
+    padding: 8px 8px 10px;
+  }
+  .company-copy p {
+    font-size: 14px;
+    line-height: 1.75;
+    letter-spacing: -0.1px;
+    margin-bottom: 20px;
+  }
+  .company-divider {
+    margin: 24px auto 20px;
+  }
+  .company-security-title {
+    font-size: 14px;
+    margin-bottom: 10px;
+  }
+  .company-security-copy {
+    font-size: 13px;
+    line-height: 1.75;
+    letter-spacing: -0.1px;
+  }
+  .company-cta {
+    margin: 24px 0 20px;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .company-buttons {
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+  .company-btn {
+    min-width: 140px;
+    width: 140px;
+    height: 40px;
+    font-size: 13px;
+    gap: 6px;
+  }
+  footer,
+  .risk-section{
+    padding-left:24px;
+    padding-right:24px;
+  }
+
+  /* 드로어 */
+  .mobile-drawer-overlay{ display: block; }
+}
+
+/* ───── 모바일 드로어 (작은화면일때만 보임) ───── */
+.mobile-ham-btn{
+  display: none;
+  order: 1;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #fff;
+  padding: 6px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 500;
+  width: 40px;
+  height: 40px;
+}
+.mobile-ham-right{
+  display: none;
+  order: 3;
+  width: 44px;
+  flex-shrink: 0;
+}
+
+.mobile-drawer-overlay{
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(72,76,82,0.68);
+  z-index: 1400;
+}
+
+.mobile-drawer{
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: calc(72vw + 6px);
+  max-width: 292px;
+  min-width: 252px;
+  background: #fff;
+  z-index: 1500;
+  transform: translateX(-100%);
+  transition: transform 0.28s cubic-bezier(0.4,0,0.2,1);
+  display: flex;
+  flex-direction: column;
+  box-shadow: 2px 0 16px rgba(0,0,0,0.18);
+}
+.mobile-drawer.open{ transform: translateX(0); }
+
+.drawer-top{
+  display: grid;
+  grid-template-columns: 1fr auto;
+  position: relative;
+  overflow: hidden;
+  align-items: center;
+  padding: 0 14px;
+  height: 66px;
+  border-bottom: 1px solid #3a3a3a;
+  column-gap: 8px;
+  background: #2a2a2d;
+}
+.drawer-login-notice{
+  font-size: 15px;
+  color: #b8b8b8;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.drawer-login-btn{
+  background: none;
+  border: none;
+  font-size: 15px;
+  font-weight: 700;
+  color: #fff;
+  cursor: pointer;
+  padding: 4px 2px;
+  white-space: nowrap;
+}
+.drawer-close-btn{
+  background: none;
+  border: none;
+  position: absolute;
+  right: -34px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  cursor: pointer;
+  color: #fff;
+  padding: 0;
+  font-size: 22px;
+  line-height: 1;
+  opacity: 0;
+  pointer-events: none;
+}
+.mobile-drawer.open .drawer-top{ overflow: visible; }
+.mobile-drawer.open .drawer-close-btn{
+  opacity: 1;
+  pointer-events: auto;
+}
+.drawer-nav{ flex: 1; overflow-y: auto; }
+.drawer-nav a{
+  display: flex;
+  align-items: center;
+  padding: 0 18px;
+  height: 48px;
+  font-size: 15px;
+  color: #222;
+  border-bottom: 1px solid #e7e7e7;
+  text-decoration: none;
+  font-weight: 400;
+}
+.drawer-nav a:first-child{ background: #f5f5f5; }
+.drawer-nav a:hover{ background: #f8f8f8; }
+.drawer-nav a.drawer-join{ color: #4FACFE; font-weight: 400; }
+
+/* ───── 공통 모달 ───── */
+.site-modal-overlay{
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.45);
+  z-index: 2000;
+  align-items: center;
+  justify-content: center;
+}
+.site-modal-overlay.open{ display: flex; }
+.site-modal{
+  background: #fff;
+  border-radius: 4px;
+  width: 90%;
+  max-width: 360px;
+  max-height: 90vh;
+  overflow-y: auto;
+  position: relative;
+  padding: 32px 24px 28px;
+}
+.site-modal-title{
+  text-align: center;
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 24px;
+  color: #111;
+}
+.site-modal-close{
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  background: none;
+  border: none;
+  font-size: 22px;
+  cursor: pointer;
+  color: #888;
+  line-height: 1;
+}
+.site-modal-close:hover{ color: #222; }
+
+/* 폼 공통 */
+.modal-form-group{ margin-bottom: 10px; }
+.modal-form-group label{
+  display: block;
+  font-size: 12px;
+  color: #555;
+  margin-bottom: 4px;
+}
+.modal-form-group label .req{ color: #4FACFE; }
+.modal-form-group input,
+.modal-form-group select{
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid #ddd;
+  border-radius: 3px;
+  font-size: 14px;
+  font-family: inherit;
+  outline: none;
+  color: #222;
+  background: #fff;
+}
+.modal-form-group input:focus,
+.modal-form-group select:focus{ border-color: #4FACFE; }
+.modal-form-group input::placeholder{ color: #bbb; }
+
+.modal-checkbox-row{
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 14px;
+  font-size: 13px;
+  color: #444;
+}
+.modal-checkbox-row input[type="checkbox"]{ width: 16px; height: 16px; cursor: pointer; }
+
+.modal-submit-btn{
+  width: 100%;
+  padding: 13px;
+  background: #222;
+  color: #fff;
+  border: none;
+  border-radius: 3px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 4px;
+  font-family: inherit;
+}
+.modal-submit-btn:hover{ background: #111; }
+.modal-bottom-link{
+  text-align: center;
+  margin-top: 14px;
+  font-size: 13px;
+  color: #555;
+}
+.modal-bottom-link a{ color: #4FACFE; text-decoration: underline; cursor: pointer; }
+
+/* PC에서 모바일 로고 숨기기 */
+@media (min-width: 769px){
+  .mobile-ham-btn{ display: none !important; }
+  .mobile-ham-right{ display: none !important; }
+  .mobile-drawer{ display: none !important; }
+  .mobile-drawer-overlay{ display: none !important; }
+  .drawer-close-btn{ display: none !important; }
+  .header-logo-img.mobile-logo{ display: none !important; }
+  .header-logo-img.pc-logo{ display: block; }
+}
+</style>
+</head>
+<body>
+
+<div id="module-header" data-page="company"></div>
+<div id="module-hero"></div>
+<div id="module-ticker"></div>
+
+<section class="company-section" id="company">
+  <div class="company-inner">
+    <div class="company-title-row">
+      <h2 class="company-title">About us</h2>
+    </div>
+
+    <h3 class="company-brand">MD 갤럭시트레이더</h3>
+
+    <div class="company-copy">
+      <p>
+        세계적인 금융 및 IT 전문가들의 노하우와 기술력을 기반으로 설립되어<br>
+        최고의 금융 서비스를 제공함으로써 함께 성장할 수 있도록하고<br>
+        전세계 금융시장 발전에 이바지하는 것이 당사의 비즈니스 목표입니다.
+      </p>
+
+      <p>
+        MD 갤럭시트레이더는 안정적이고 사용하기 편리한 시스템을 통해 최적의 거래환경을 제공해 드리며,<br>
+        모든 가능한 지원을 아끼지 않을 것을 약속 드립니다.
+      </p>
+
+      <p>
+        당사의 비전은 최고 수준의 금융 서비스 제공을 통해 세계적인 Forex회사로 거듭나는 것입니다.<br>
+        MD 갤럭시트레이더이 Forex시장에서 함께 성장하는 글로벌 파트너가 되어 드리겠습니다.
+      </p>
+
+      <p>
+        <span style="color:#4facfe;">MD 갤럭시트레이더</span> 경영진은 그 무엇보다 고객을 최우선으로 하고 있습니다.<br>
+        모든 의사 결정은 고객에게 더 많은 혜택을 드리기 위해 결정됩니다.<br>
+        회사 사명은 최고의 상품과 서비스를 제공하는 것이며 최고의 IT 환경을 구축하고 고객을 위해 양질의 교육을 진행하는 것입니다.<br>
+        이러한 고객 중심의 접근 방법은 <span style="color:#4facfe;">MD 갤럭시트레이더</span>이 매일 혁신하고 서비스를 제공할 수 있는 원동력이 됩니다.
+      </p>
+    </div>
+
+    <hr class="company-divider">
+
+    <h4 class="company-security-title">자산보장 및 보안</h4>
+    <p class="company-security-copy">
+      MD 갤럭시트레이더는 SSL 보안서버 인증 구축을 통해 인증기관에서 제공되는 인증코드 를 받아 고객의 거래,<br>
+      개인정보 등을 암호화하여 관리하며, 고객님에 자산을 최우선으로 생각해 기업 보호 법인계좌를 개설하여<br>
+      사고 발생시 100% 보장을 규정하고 있습니다.
+    </p>
+
+    <p class="company-cta">MD 갤럭시트레이더에서는 고객님들의 성공투자를 위해 함께하겠습니다.</p>
+
+    <div class="company-buttons">
+      <a class="company-btn" href="javascript:alert('로그인후 이용해 주세요');">▦ HTS 다운로드</a>
+      <a class="company-btn" href="javascript:alert('로그인후 이용해 주세요');">▥ MTS 다운로드</a>
+    </div>
+  </div>
+</section>
+
+<div id="module-footer"></div>
+
+<div id="ui-editor-panel" class="ui-editor-panel" aria-label="UI Editor">
+  <div class="ui-editor-head">
+    <strong>UI 편집기</strong>
+    <button id="ui-editor-toggle" type="button">편집 OFF</button>
+  </div>
+  <div class="ui-editor-body">
+    <div class="ui-editor-row">
+      <label for="ui-editor-target">대상</label>
+      <select id="ui-editor-target"></select>
+    </div>
+    <div class="ui-editor-row">
+      <label for="ui-editor-x">X</label>
+      <input id="ui-editor-x" type="number" step="1" value="0">
+    </div>
+    <div class="ui-editor-row">
+      <label for="ui-editor-y">Y</label>
+      <input id="ui-editor-y" type="number" step="1" value="0">
+    </div>
+    <div class="ui-editor-row">
+      <label for="ui-editor-scale">크기</label>
+      <input id="ui-editor-scale" type="number" step="0.01" min="0.2" max="3" value="1">
+    </div>
+    <div class="ui-editor-row">
+      <label for="ui-editor-font">글자</label>
+      <input id="ui-editor-font" type="number" step="1" min="8" placeholder="기본값 유지">
+    </div>
+    <div class="ui-editor-row">
+      <label for="ui-editor-weight">굵기</label>
+      <input id="ui-editor-weight" type="number" step="100" min="100" max="900" placeholder="기본값 유지">
+    </div>
+    <div class="ui-editor-row">
+      <label for="ui-editor-space">자간</label>
+      <input id="ui-editor-space" type="number" step="0.1" min="-5" max="20" placeholder="px (예: -0.2)">
+    </div>
+    <div class="ui-editor-row">
+      <label for="ui-editor-family">글꼴</label>
+      <select id="ui-editor-family">
+        <option value="">기본값</option>
+      </select>
+    </div>
+    <div class="ui-editor-row">
+      <label for="ui-editor-line">행간</label>
+      <input id="ui-editor-line" type="number" step="0.1" min="0.5" max="4" placeholder="배수 (예: 1.4)">
+    </div>
+    <div class="ui-editor-row">
+      <label for="ui-editor-word">단어</label>
+      <input id="ui-editor-word" type="number" step="0.1" min="-5" max="30" placeholder="px (예: 0.5)">
+    </div>
+    <div class="ui-editor-row">
+      <label for="ui-editor-xscale">가로비율</label>
+      <input id="ui-editor-xscale" type="number" step="0.01" min="0.6" max="2" placeholder="1이 기본, 1.1 넓게">
+    </div>
+    <div class="ui-editor-row">
+      <label for="ui-editor-align">정렬</label>
+      <select id="ui-editor-align">
+        <option value="">기본값</option>
+        <option value="left">좌측</option>
+        <option value="center">가운데</option>
+        <option value="right">우측</option>
+      </select>
+    </div>
+    <div class="ui-editor-row">
+      <label for="ui-editor-image">이미지</label>
+      <input id="ui-editor-image" type="text" placeholder="이미지 URL 또는 경로">
+    </div>
+    <div class="ui-editor-row">
+      <label for="ui-editor-text">텍스트</label>
+      <textarea id="ui-editor-text" placeholder="선택 요소의 텍스트"></textarea>
+    </div>
+    <div class="ui-editor-actions">
+      <button id="ui-editor-apply" type="button">적용</button>
+      <button id="ui-editor-save" type="button">저장</button>
+      <button id="ui-editor-bold" type="button">볼드 토글</button>
+      <button id="ui-editor-reset-one" type="button">선택 초기화</button>
+      <button id="ui-editor-reset-all" type="button">전체 초기화</button>
+    </div>
+    <div class="ui-editor-help">편집 ON 상태에서 컴포넌트 클릭 후 드래그 이동 가능</div>
+  </div>
+</div>
+
+<script src="/pages/shared/header.js?v=20260329-6"></script>
+<script src="/pages/shared/hero.js?v=20260329-6"></script>
+<script src="/pages/shared/ticker.js?v=20260329-3"></script>
+<script src="/pages/shared/footer.js?v=20260329-3"></script>
+
+<script>
+/* ===== 모바일 드로어 & 모달 ===== */
+(function () {
+  if (window.__MRZ_HEADER_ACTIVE) return; /* header.js가 처리 */
+  var overlay    = document.getElementById('drawer-overlay');
+  var drawer     = document.getElementById('mobile-drawer');
+  var openBtns   = [document.getElementById('drawer-open-btn'), document.getElementById('drawer-open-btn2')];
+  var closeBtn   = document.getElementById('drawer-close-btn');
+  var loginModal = document.getElementById('login-modal-overlay');
+  var joinModal  = document.getElementById('join-modal-overlay');
+
+  function openDrawer() {
+    drawer.classList.add('open');
+    overlay.style.display = 'block';
+    document.body.style.overflow = 'hidden';
+  }
+  function closeDrawer() {
+    drawer.classList.remove('open');
+    overlay.style.display = 'none';
+    document.body.style.overflow = '';
+  }
+  function openLogin() {
+    closeDrawer();
+    loginModal.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeLogin() {
+    loginModal.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  function openJoin() {
+    closeDrawer();
+    closeLogin();
+    joinModal.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeJoin() {
+    joinModal.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  openBtns.forEach(function(btn){ if(btn) btn.addEventListener('click', openDrawer); });
+  if(closeBtn) closeBtn.addEventListener('click', closeDrawer);
+  if(overlay)  overlay.addEventListener('click', closeDrawer);
+
+  // 드로어 내 버튼
+  var dlb = document.getElementById('drawer-login-btn');
+  var djb = document.getElementById('drawer-join-btn');
+  if(dlb) dlb.addEventListener('click', openLogin);
+  if(djb) djb.addEventListener('click', function(e){ e.preventDefault(); openJoin(); });
+
+  // PC 헤더 로그인/회원가입 버튼
+  ['header-login-btn','header-login-btn2'].forEach(function(id){
+    var el = document.getElementById(id);
+    if(el) el.addEventListener('click', function(e){ e.preventDefault(); openLogin(); });
+  });
+  ['header-join-btn','header-join-btn2'].forEach(function(id){
+    var el = document.getElementById(id);
+    if(el) el.addEventListener('click', function(e){ e.preventDefault(); openJoin(); });
+  });
+
+  // 모달 닫기
+  var lmc = document.getElementById('login-modal-close');
+  var jmc = document.getElementById('join-modal-close');
+  if(lmc) lmc.addEventListener('click', closeLogin);
+  if(jmc) jmc.addEventListener('click', closeJoin);
+
+  // 로그인창 → 회원가입 링크
+  var ltj = document.getElementById('login-to-join');
+  if(ltj) ltj.addEventListener('click', function(e){ e.preventDefault(); openJoin(); });
+
+  // 오버레이 클릭으로 모달 닫기
+  if(loginModal) loginModal.addEventListener('click', function(e){ if(e.target === loginModal) closeLogin(); });
+  if(joinModal)  joinModal.addEventListener('click',  function(e){ if(e.target === joinModal)  closeJoin(); });
+
+  // ESC 키
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape'){ closeDrawer(); closeLogin(); closeJoin(); }
+  });
+})();
+</script>
+
+<script>
+(function () {
+  if (window.__MRZ_HERO_ACTIVE) return; /* hero.js가 처리 */
+  /* ===== slide ===== */
+  var slides = document.querySelectorAll('.slide');
+  var dots = document.querySelectorAll('.slide-dot');
+  var heroTitle = document.querySelector('.hero-body h1');
+  var heroSub = document.querySelector('.hero-body .hero-sub');
+  var heroDesc = document.querySelector('.hero-body .hero-desc');
+  var cur = 0;
+  var timer = null;
+  var HERO_FONT_BASE = {
+    desktop: { title: 52, sub: 43, desc: 16 },
+    mobile: { title: 28, sub: 24, desc: 13 }
+  };
+  var pcSlideTexts = [
+    {
+      title: 'GOOD CHOICE OF MAIN TRADERS',
+      desc: '고객 행복 가치를 추구하고 수준 높은 서비스 제공을 위해 노력하는 기업'
+    },
+    {
+      title: 'WHY US',
+      sub: 'Broaden Your<br>Investment Horizons',
+      desc: '전문성을 바탕으로 한 도전과 혁신으로 금융업의 새로운 이정표를 제시합니다.'
+    },
+    {
+      title: 'OUR PRODUCT',
+      sub: 'Find Valuable<br>Opportunities',
+      desc: '가치있는 투자기회를 찾아 고객의 믿음에 만족스러운 성과로 보답하겠습니다.'
+    }
+  ];
+
+  var slideFontScale = [
+    { title: 1.12, sub: 1, desc: 1.18 },
+    { title: 1.12, sub: 0.72, desc: 1 },
+    { title: 1.12, sub: 0.68, desc: 1 }
+  ];
+
+  function isDesktopHero() {
+    return window.matchMedia('(min-width: 769px)').matches;
+  }
+
+  function getHeroFontBase() {
+    return isDesktopHero() ? HERO_FONT_BASE.desktop : HERO_FONT_BASE.mobile;
+  }
+
+  function syncHeroText(idx) {
+    if (!heroTitle || !heroSub || !heroDesc) return;
+    var data = pcSlideTexts[idx] || pcSlideTexts[0];
+    var scale = slideFontScale[idx] || slideFontScale[0];
+    var base = getHeroFontBase();
+    var subText = data.sub || '';
+    heroTitle.textContent = data.title;
+    heroTitle.style.fontSize = Math.round(base.title * (scale.title || 1)) + 'px';
+    heroSub.innerHTML = subText;
+    heroSub.style.display = subText ? '' : 'none';
+    heroSub.style.fontSize = Math.round(base.sub * (scale.sub || 1)) + 'px';
+    heroDesc.textContent = data.desc || '';
+    heroDesc.style.fontSize = Math.round(base.desc * (scale.desc || 1)) + 'px';
+  }
+
+  function syncHeaderState() {
+    if (window.scrollY > 10) {
+      document.body.classList.add('header-scrolled');
+    } else {
+      document.body.classList.remove('header-scrolled');
+    }
+  }
+
+  window.addEventListener('scroll', syncHeaderState, { passive: true });
+  syncHeaderState();
+
+  function show(n) {
+    slides[cur].classList.remove('active');
+    dots[cur].classList.remove('active');
+    cur = ((n % slides.length) + slides.length) % slides.length;
+    slides[cur].classList.add('active');
+    dots[cur].classList.add('active');
+    syncHeroText(cur);
+  }
+
+  function autoPlay() {
+    clearInterval(timer);
+    timer = setInterval(function () {
+      show(cur + 1);
+    }, 5000);
+  }
+
+  dots.forEach(function(dot) {
+    dot.addEventListener('click', function() {
+      show(Number(dot.dataset.n));
+      autoPlay();
+    });
+  });
+
+  window.addEventListener('resize', function () {
+    syncHeroText(cur);
+  });
+
+  syncHeroText(cur);
+
+  autoPlay();
+
+  function initUiEditor() {
+    var STORAGE_KEY = 'mrz_ui_editor_state_v2';
+    var PINNED_STATE = {};
+    var panel = document.getElementById('ui-editor-panel');
+    if (!panel) return;
+
+    var toggleBtn = document.getElementById('ui-editor-toggle');
+    var targetSelect = document.getElementById('ui-editor-target');
+    var xInput = document.getElementById('ui-editor-x');
+    var yInput = document.getElementById('ui-editor-y');
+    var scaleInput = document.getElementById('ui-editor-scale');
+    var fontInput = document.getElementById('ui-editor-font');
+    var weightInput = document.getElementById('ui-editor-weight');
+    var spacingInput = document.getElementById('ui-editor-space');
+    var familyInput = document.getElementById('ui-editor-family');
+    var lineInput = document.getElementById('ui-editor-line');
+    var wordInput = document.getElementById('ui-editor-word');
+    var xScaleInput = document.getElementById('ui-editor-xscale');
+    var alignInput = document.getElementById('ui-editor-align');
+    var imageInput = document.getElementById('ui-editor-image');
+    var textInput = document.getElementById('ui-editor-text');
+    var applyBtn = document.getElementById('ui-editor-apply');
+    var saveBtn = document.getElementById('ui-editor-save');
+    var boldBtn = document.getElementById('ui-editor-bold');
+    var resetOneBtn = document.getElementById('ui-editor-reset-one');
+    var resetAllBtn = document.getElementById('ui-editor-reset-all');
+
+    var selectors = [
+      '#site-header-original',
+      '#hero .hero-body',
+      '.hero-body h1',
+      '.hero-body p',
+      '.goods-section',
+      '.goods-image',
+      'footer',
+      '.footer-company',
+      '.footer-meta',
+      '.footer-copy',
+      '.risk-section',
+      '.risk-section h4',
+      '.risk-section p',
+      '.header-logo-col',
+      '.header-menu-col',
+      '.header-auth-col',
+      '#ticker-wrap',
+      '#tv-ticker-frame'
+    ].join(',');
+
+    var baseTargets = Array.prototype.slice.call(document.querySelectorAll(selectors));
+    var textTargets = Array.prototype.slice.call(document.querySelectorAll('body *')).filter(function (el) {
+      if (el.closest('#ui-editor-panel')) return false;
+      if (el.tagName === 'SCRIPT' || el.tagName === 'STYLE') return false;
+      if (el.children.length > 0) return false;
+      var txt = (el.textContent || '').trim();
+      return txt.length > 0;
+    });
+    var imageTargets = Array.prototype.slice.call(document.querySelectorAll('img')).filter(function (el) {
+      return !el.closest('#ui-editor-panel');
+    });
+    var targets = [];
+    var seen = new Set();
+    baseTargets.concat(textTargets).concat(imageTargets).forEach(function (el) {
+      if (!seen.has(el)) {
+        seen.add(el);
+        targets.push(el);
+      }
+    });
+    var state = {};
+    var selected = null;
+    var editing = false;
+    var drag = null;
+
+    function getId(el, idx) {
+      if (!el.dataset.editorId) {
+        el.dataset.editorId = 'ed_' + idx;
+      }
+      return el.dataset.editorId;
+    }
+
+    function getLabel(el, idx) {
+      var id = el.id ? ('#' + el.id) : el.className ? ('.' + String(el.className).split(' ')[0]) : el.tagName.toLowerCase();
+      return (idx + 1) + '. ' + id;
+    }
+
+    function getDefaultState(el) {
+      return {
+        x: 0,
+        y: 0,
+        scale: 1,
+        fontSize: '',
+        fontWeight: '',
+        letterSpacing: '',
+        fontFamily: '',
+        lineHeight: '',
+        wordSpacing: '',
+        textScaleX: '',
+        textAlign: '',
+        imageSrc: el.dataset.editorSrcBase || '',
+        text: el.dataset.editorTextBase || ''
+      };
+    }
+
+    function normalizeFamilyName(name) {
+      return String(name || '').replace(/["']/g, '').trim();
+    }
+
+    function ensureFontOption(selectEl, family, parentEl) {
+      var v = normalizeFamilyName(family);
+      if (!v) return;
+      var exists = Array.prototype.some.call(selectEl.options, function (o) {
+        return normalizeFamilyName(o.value) === v;
+      });
+      if (!exists) {
+        var opt = document.createElement('option');
+        opt.value = v;
+        opt.textContent = v;
+        opt.style.fontFamily = v;
+        (parentEl || selectEl).appendChild(opt);
+      }
+    }
+
+    function populateFontOptions() {
+      var groupKo = document.createElement('optgroup');
+      groupKo.label = '한글 폰트';
+      familyInput.appendChild(groupKo);
+
+      var groupLatin = document.createElement('optgroup');
+      groupLatin.label = '영문 폰트';
+      familyInput.appendChild(groupLatin);
+
+      var groupMono = document.createElement('optgroup');
+      groupMono.label = '모노스페이스';
+      familyInput.appendChild(groupMono);
+
+      var groupDetected = document.createElement('optgroup');
+      groupDetected.label = '시스템 감지 폰트';
+      familyInput.appendChild(groupDetected);
+
+      [
+        'PretendardLocal, sans-serif',
+        'Noto Sans KR, sans-serif',
+        'Noto Serif KR, serif',
+        'Apple SD Gothic Neo, sans-serif',
+        'Malgun Gothic, sans-serif',
+        'Nanum Gothic, sans-serif',
+        'Nanum Myeongjo, serif',
+        'Pretendard, sans-serif',
+        'SUIT, sans-serif',
+        'GmarketSans, sans-serif',
+        'Spoqa Han Sans Neo, sans-serif'
+      ].forEach(function (f) {
+        ensureFontOption(familyInput, f, groupKo);
+      });
+
+      [
+        'Inter, sans-serif',
+        'Roboto, sans-serif',
+        'Open Sans, sans-serif',
+        'Lato, sans-serif',
+        'Montserrat, sans-serif',
+        'Poppins, sans-serif',
+        'Merriweather, serif',
+        'Georgia, serif',
+        'Times New Roman, serif',
+        'Arial, sans-serif',
+        'Helvetica Neue, sans-serif',
+        'Verdana, sans-serif',
+        'Tahoma, sans-serif',
+        'Trebuchet MS, sans-serif',
+        'system-ui, sans-serif'
+      ].forEach(function (f) {
+        ensureFontOption(familyInput, f, groupLatin);
+      });
+
+      [
+        'Courier New, monospace',
+        'Menlo, monospace',
+        'Monaco, monospace'
+      ].forEach(function (f) {
+        ensureFontOption(familyInput, f, groupMono);
+      });
+
+      if (document.fonts && document.fonts.forEach) {
+        document.fonts.forEach(function (ff) {
+          if (ff && ff.family) {
+            ensureFontOption(familyInput, ff.family, groupDetected);
+          }
+        });
+      }
+    }
+
+    function applyState(el, s) {
+      function applyFontWeightDeep(root, weight) {
+        var nodes = [root].concat(Array.prototype.slice.call(root.querySelectorAll('*')));
+        nodes.forEach(function (node) {
+          if (node.closest('#ui-editor-panel')) return;
+          if (/^(SCRIPT|STYLE|IMG|SVG|PATH|G|RECT|CIRCLE|POLYLINE|LINE|ELLIPSE)$/.test(node.tagName)) return;
+          if (weight !== '' && weight !== null && weight !== undefined) {
+            node.style.setProperty('font-weight', String(weight), 'important');
+          } else {
+            node.style.removeProperty('font-weight');
+          }
+        });
+      }
+
+      function applyFontFamilyDeep(root, family) {
+        var nodes = [root].concat(Array.prototype.slice.call(root.querySelectorAll('*')));
+        nodes.forEach(function (node) {
+          if (node.closest('#ui-editor-panel')) return;
+          if (/^(SCRIPT|STYLE|IMG|SVG|PATH|G|RECT|CIRCLE|POLYLINE|LINE|ELLIPSE)$/.test(node.tagName)) return;
+          if (family !== '' && family !== null && family !== undefined) {
+            node.style.setProperty('font-family', String(family), 'important');
+          } else {
+            node.style.removeProperty('font-family');
+          }
+        });
+      }
+
+      var scaleY = Number(s.scale || 1);
+      var scaleX = (s.textScaleX === '' || s.textScaleX === null || s.textScaleX === undefined)
+        ? 1
+        : Number(s.textScaleX || 1);
+      if (el.dataset.editorText === '1') {
+        el.style.scale = String(scaleX) + ' ' + String(scaleY);
+      } else {
+        el.style.scale = String(scaleY);
+      }
+      el.style.translate = (s.x || 0) + 'px ' + (s.y || 0) + 'px';
+      if (s.fontSize !== '' && s.fontSize !== null && s.fontSize !== undefined) {
+        el.style.fontSize = String(s.fontSize) + 'px';
+      } else {
+        el.style.removeProperty('font-size');
+      }
+
+      if (s.fontWeight !== '' && s.fontWeight !== null && s.fontWeight !== undefined) {
+        applyFontWeightDeep(el, s.fontWeight);
+      } else {
+        applyFontWeightDeep(el, '');
+      }
+
+      if (s.letterSpacing !== '' && s.letterSpacing !== null && s.letterSpacing !== undefined) {
+        el.style.letterSpacing = String(s.letterSpacing) + 'px';
+      } else {
+        el.style.removeProperty('letter-spacing');
+      }
+
+      if (s.fontFamily !== '' && s.fontFamily !== null && s.fontFamily !== undefined) {
+        applyFontFamilyDeep(el, s.fontFamily);
+      } else {
+        applyFontFamilyDeep(el, '');
+      }
+
+      if (s.lineHeight !== '' && s.lineHeight !== null && s.lineHeight !== undefined) {
+        el.style.lineHeight = String(s.lineHeight);
+      } else {
+        el.style.removeProperty('line-height');
+      }
+
+      if (s.wordSpacing !== '' && s.wordSpacing !== null && s.wordSpacing !== undefined) {
+        el.style.wordSpacing = String(s.wordSpacing) + 'px';
+      } else {
+        el.style.removeProperty('word-spacing');
+      }
+
+      if (s.textAlign !== '' && s.textAlign !== null && s.textAlign !== undefined) {
+        el.style.textAlign = String(s.textAlign);
+        if (getComputedStyle(el).display.indexOf('flex') !== -1) {
+          if (s.textAlign === 'left') el.style.justifyContent = 'flex-start';
+          if (s.textAlign === 'center') el.style.justifyContent = 'center';
+          if (s.textAlign === 'right') el.style.justifyContent = 'flex-end';
+        }
+      } else {
+        el.style.removeProperty('text-align');
+      }
+
+      if (el.tagName === 'IMG') {
+        if (typeof s.imageSrc === 'string' && s.imageSrc.trim() !== '') {
+          el.src = s.imageSrc.trim();
+        } else if (el.dataset.editorSrcBase) {
+          el.src = el.dataset.editorSrcBase;
+        }
+      }
+
+      if (typeof s.text === 'string' && el.dataset.editorText === '1') {
+        if (s.text === '') {
+          el.textContent = el.dataset.editorTextBase || '';
+        } else {
+          el.textContent = s.text;
+        }
+      }
+    }
+
+    function applyAllStates() {
+      targets.forEach(function (el, idx) {
+        var id = getId(el, idx);
+        var base = getDefaultState(el);
+        var merged = Object.assign({}, base, state[id] || {});
+        applyState(el, merged);
+      });
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function loadState() {
+      state = Object.assign({}, PINNED_STATE);
+      try {
+        var raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          state = Object.assign({}, state, JSON.parse(raw) || {});
+        }
+      } catch (e) {
+        state = Object.assign({}, PINNED_STATE);
+      }
+    }
+
+    function selectTarget(el) {
+      if (selected) selected.classList.remove('editor-selected');
+      selected = el;
+      if (!selected) return;
+      selected.classList.add('editor-selected');
+      targetSelect.value = selected.dataset.editorId;
+      syncInputsFromSelected();
+    }
+
+    function syncInputsFromSelected() {
+      if (!selected) return;
+      var id = selected.dataset.editorId;
+      var cur = Object.assign({}, getDefaultState(selected), state[id] || {});
+      xInput.value = Number(cur.x || 0);
+      yInput.value = Number(cur.y || 0);
+      scaleInput.value = Number(cur.scale || 1);
+      fontInput.value = cur.fontSize === '' ? '' : Number(cur.fontSize);
+      weightInput.value = cur.fontWeight === '' ? '' : Number(cur.fontWeight);
+      spacingInput.value = cur.letterSpacing === '' ? '' : Number(cur.letterSpacing);
+      ensureFontOption(familyInput, cur.fontFamily || '');
+      familyInput.value = cur.fontFamily || '';
+      lineInput.value = cur.lineHeight === '' ? '' : Number(cur.lineHeight);
+      wordInput.value = cur.wordSpacing === '' ? '' : Number(cur.wordSpacing);
+      xScaleInput.value = cur.textScaleX === '' ? '' : Number(cur.textScaleX);
+      alignInput.value = cur.textAlign || '';
+      imageInput.value = selected.tagName === 'IMG' ? (cur.imageSrc || selected.getAttribute('src') || '') : '';
+      imageInput.disabled = selected.tagName !== 'IMG';
+      textInput.value = selected.dataset.editorText === '1' ? (typeof cur.text === 'string' ? cur.text : '') : '';
+      textInput.disabled = selected.dataset.editorText !== '1';
+    }
+
+    function writeInputsToState() {
+      if (!selected) return;
+      var id = selected.dataset.editorId;
+      var current = Object.assign({}, getDefaultState(selected), state[id] || {});
+      current.x = Number(xInput.value || 0);
+      current.y = Number(yInput.value || 0);
+      current.scale = Number(scaleInput.value || 1);
+      current.fontSize = fontInput.value === '' ? '' : Number(fontInput.value);
+      current.fontWeight = weightInput.value === '' ? '' : Number(weightInput.value);
+      current.letterSpacing = spacingInput.value === '' ? '' : Number(spacingInput.value);
+      current.fontFamily = String(familyInput.value || '').trim();
+      current.lineHeight = lineInput.value === '' ? '' : Number(lineInput.value);
+      current.wordSpacing = wordInput.value === '' ? '' : Number(wordInput.value);
+      current.textScaleX = xScaleInput.value === '' ? '' : Number(xScaleInput.value);
+      current.textAlign = alignInput.value;
+      current.imageSrc = selected.tagName === 'IMG' ? imageInput.value.trim() : (current.imageSrc || '');
+      if (selected.dataset.editorText === '1') {
+        current.text = textInput.value;
+      }
+      state[id] = current;
+      applyState(selected, current);
+    }
+
+    function enableEditing(on) {
+      editing = on;
+      document.body.classList.toggle('editor-mode', on);
+      toggleBtn.textContent = on ? '편집 ON' : '편집 OFF';
+    }
+
+    targets.forEach(function (el, idx) {
+      var id = getId(el, idx);
+      el.classList.add('editor-target');
+      if (el.tagName === 'IMG') {
+        el.dataset.editorSrcBase = el.getAttribute('src') || '';
+      }
+      if (el.children.length === 0 && (el.textContent || '').trim().length > 0) {
+        el.dataset.editorText = '1';
+        el.dataset.editorTextBase = el.textContent;
+      } else {
+        el.dataset.editorText = '0';
+        el.dataset.editorTextBase = '';
+      }
+      var option = document.createElement('option');
+      option.value = id;
+      option.textContent = getLabel(el, idx);
+      targetSelect.appendChild(option);
+
+      el.addEventListener('click', function (e) {
+        if (!editing) return;
+        if (panel.contains(e.target)) return;
+        e.preventDefault();
+        e.stopPropagation();
+        selectTarget(el);
+      });
+
+      el.addEventListener('mousedown', function (e) {
+        if (!editing) return;
+        if (panel.contains(e.target)) return;
+        if (e.button !== 0) return;
+        if (e.target.closest('input, textarea, button, select')) return;
+        selectTarget(el);
+        var cur = Object.assign({}, getDefaultState(el), state[id] || {});
+        drag = {
+          el: el,
+          id: id,
+          startX: e.clientX,
+          startY: e.clientY,
+          baseX: Number(cur.x || 0),
+          baseY: Number(cur.y || 0)
+        };
+      });
+    });
+
+    document.addEventListener('mousemove', function (e) {
+      if (!editing || !drag) return;
+      var dx = e.clientX - drag.startX;
+      var dy = e.clientY - drag.startY;
+      var next = Object.assign({}, getDefaultState(drag.el), state[drag.id] || {});
+      next.x = drag.baseX + dx;
+      next.y = drag.baseY + dy;
+      state[drag.id] = next;
+      applyState(drag.el, next);
+      if (selected === drag.el) {
+        xInput.value = Math.round(next.x);
+        yInput.value = Math.round(next.y);
+      }
+    });
+
+    document.addEventListener('mouseup', function () {
+      if (!drag) return;
+      drag = null;
+    });
+
+    targetSelect.addEventListener('change', function () {
+      var found = targets.find(function (el) { return el.dataset.editorId === targetSelect.value; });
+      if (found) selectTarget(found);
+    });
+
+    applyBtn.addEventListener('click', function () {
+      writeInputsToState();
+    });
+
+    boldBtn.addEventListener('click', function () {
+      if (!selected) return;
+      var id = selected.dataset.editorId;
+      var current = Object.assign({}, getDefaultState(selected), state[id] || {});
+      var now = Number(current.fontWeight || 0);
+      current.fontWeight = now >= 700 ? '' : 700;
+      state[id] = current;
+      applyState(selected, current);
+      syncInputsFromSelected();
+    });
+
+    saveBtn.addEventListener('click', function () {
+      writeInputsToState();
+      saveState();
+      saveBtn.textContent = '저장됨';
+      setTimeout(function () {
+        saveBtn.textContent = '저장';
+      }, 900);
+    });
+
+    resetOneBtn.addEventListener('click', function () {
+      if (!selected) return;
+      var id = selected.dataset.editorId;
+      delete state[id];
+      applyState(selected, getDefaultState(selected));
+      syncInputsFromSelected();
+      saveState();
+    });
+
+    resetAllBtn.addEventListener('click', function () {
+      state = {};
+      applyAllStates();
+      saveState();
+      syncInputsFromSelected();
+    });
+
+    toggleBtn.addEventListener('click', function () {
+      enableEditing(!editing);
+    });
+
+    populateFontOptions();
+    loadState();
+    applyAllStates();
+    if (targets.length > 0) {
+      selectTarget(targets[0]);
+    }
+    enableEditing(false);
+  }
+
+  initUiEditor();
+})();
+</script>
+</body>
+</html>

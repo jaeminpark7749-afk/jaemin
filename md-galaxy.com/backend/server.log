@@ -1,0 +1,5 @@
+nohup: ignoring input
+(node:56437) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+MD Galaxy server listening on http://localhost:3000
+Admin console path: http://localhost:3000/portal-8b347638f3ea4d9b

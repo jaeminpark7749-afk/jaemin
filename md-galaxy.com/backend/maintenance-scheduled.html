@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>정기 점검 중</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --border: #2a2d38;
+      --text: #e8eaf0;
+      --muted: #8b8fa8;
+      --brand: #4f79d2;
+      --brand-dim: rgba(79, 121, 210, 0.12);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Pretendard Variable", "Pretendard", -apple-system, sans-serif;
+      display: grid;
+      place-items: center;
+    }
+    .wrap {
+      width: 100%;
+      max-width: 540px;
+      padding: 32px 24px;
+      text-align: center;
+    }
+    .icon {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: var(--brand-dim);
+      border: 1px solid rgba(79, 121, 210, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 28px;
+      font-size: 32px;
+    }
+    h1 {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--brand);
+      margin-bottom: 12px;
+      letter-spacing: -0.01em;
+    }
+    p {
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.7;
+      margin-bottom: 8px;
+    }
+    .card {
+      margin-top: 32px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--brand-dim);
+      border: 1px solid rgba(79, 121, 210, 0.25);
+      color: var(--brand);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+    .time-row { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; }
+    .time-box { flex: 1; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; text-align: left; }
+    .time-label { font-size: 11px; color: var(--muted); margin-bottom: 4px; letter-spacing: 0.06em; text-transform: uppercase; }
+    .time-value { font-size: 15px; font-weight: 600; color: var(--text); }
+    #countdown { margin-top: 18px; font-size: 13px; color: var(--muted); }
+    #countdown strong { color: var(--brand); font-variant-numeric: tabular-nums; }
+    #msg-title { font-size: 19px; font-weight: 700; margin-bottom: 10px; color: var(--text); }
+    #msg-body  { font-size: 14px; color: var(--muted); line-height: 1.65; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="icon">🔧</div>
+    <div class="badge">정기 점검</div>
+    <h1 id="msg-title">정기 점검 중입니다</h1>
+    <p id="msg-body">안정적인 서비스 제공을 위한 정기 점검이 진행 중입니다.<br>완료 후 자동으로 서비스가 재개됩니다.</p>
+    <div class="card">
+      <div class="time-row">
+        <div class="time-box"><div class="time-label">점검 시작</div><div class="time-value" id="start-time">-</div></div>
+        <div class="time-box"><div class="time-label">점검 종료</div><div class="time-value" id="end-time">-</div></div>
+      </div>
+      <div id="countdown"></div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      function fmt(iso) {
+        if (!iso) return "-";
+        var d = new Date(iso);
+        return d.toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
+      }
+      function startCountdown(endIso) {
+        var end = new Date(endIso).getTime();
+        var el = document.getElementById("countdown");
+        function tick() {
+          var diff = end - Date.now();
+          if (diff <= 0) { el.innerHTML = "곧 서비스가 재개됩니다."; return; }
+          var h = Math.floor(diff / 3600000);
+          var m = Math.floor((diff % 3600000) / 60000);
+          var s = Math.floor((diff % 60000) / 1000);
+          el.innerHTML = "종료까지 <strong>" + (h ? h + "시간 " : "") + m + "분 " + s + "초</strong> 남았습니다.";
+        }
+        tick();
+        setInterval(tick, 1000);
+      }
+      fetch("/api/admin/maintenance-info").then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+        if (!d) return;
+        if (d.title) document.getElementById("msg-title").textContent = d.title;
+        if (d.message) document.getElementById("msg-body").innerHTML = d.message.replace(/\n/g, "<br>");
+        if (d.start) document.getElementById("start-time").textContent = fmt(d.start);
+        if (d.end)   document.getElementById("end-time").textContent   = fmt(d.end);
+        if (d.end)   startCountdown(d.end);
+      }).catch(function () {});
+    })();
+  </script>
+</body>
+</html>
