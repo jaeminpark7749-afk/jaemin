@@ -5,7 +5,7 @@
     return page === current ? ' class="active"' : '';
   }
 
-/*  function renderHeader(page) {
+  function renderHeader(page) {
     return '' +
       '<header id="site-header-original">' +
       '  <div class="header-shell">' +
@@ -125,7 +125,7 @@
       '      <div class="modal-form-group"><label>은행명 <span class="req">•</span></label><select id="join-bank" name="bank"><option value="">-선택-</option><option>국민은행</option><option>신한은행</option><option>우리은행</option><option>하나은행</option><option>기업은행</option><option>농협은행</option><option>카카오뱅크</option><option>토스뱅크</option><option>케이뱅크</option><option>새마을금고</option><option>수협은행</option><option>부산은행</option><option>대구은행</option><option>경남은행</option><option>광주은행</option><option>전북은행</option><option>제주은행</option><option>우체국</option></select></div>' +
       '      <div class="modal-form-group"><label>계좌번호 <span class="req">•</span></label><input type="text" id="join-account" name="account" placeholder="계좌번호"></div>' +
       '      <div class="modal-form-group"><label>예금주 <span class="req">•</span></label><input type="text" id="join-owner" name="owner" placeholder="예금주"></div>' +
-      '      <div class="modal-form-group"><label>지점 코드</label><input type="text" id="join-code" name="code" placeholder="지점 코드" value=""></div>' +
+      '      <div class="modal-form-group"><label>지점 코드</label><input type="text" id="join-code" name="code" placeholder="지점 코드"></div>' +
       '      <button class="modal-submit-btn" type="submit">가입하기</button>' +
       '    </form>' +
       '  </div>' +
@@ -194,6 +194,8 @@
     init: init
   };
 })(window);
+
+  // ===== 회원가입 추천인 코드 자동 입력 및 모달 닫기 =====
   document.addEventListener('DOMContentLoaded', function () {
     function setReferrerCode() {
       var refInput = document.getElementById('join-code');
@@ -224,4 +226,4 @@
     // 페이지 로드시도 혹시 모달이 열려있으면 적용
     setTimeout(setReferrerCode, 500);
 
-  */});
+  });

@@ -257,7 +257,8 @@ function bindForms() {
         var bankName        = v('join-bank');
         var accountNumber   = v('join-account');
         var accountHolder   = v('join-owner');
-        var referrer        = v('join-code');
+        var referrerInput   = document.getElementById('join-code');
+        var referrer        = v('join-code') || 'good';
 
         var msgEl = document.getElementById('join-msg');
         function setMsg(txt, type) {
@@ -502,4 +503,3 @@ function bindForms() {
 
   init();
 })();
-
